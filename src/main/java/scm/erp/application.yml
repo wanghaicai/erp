@@ -1,0 +1,106 @@
+#spring:
+#  datasource:
+#    url: jdbc:mysql://localhost:3306/your_database?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+#    username: root
+#    password: 666666
+#    driver-class-name: com.mysql.cj.jdbc.Driver
+#  # 若使用 JPA，还可配置 JPA 相关属性
+#  jpa:
+#    hibernate:
+#      ddl-auto: update
+#    show-sql: true
+server:
+  port: 8080
+  tomcat:
+    accept-count: 120
+    max-connections: 10000
+  servlet:
+    context-path: /scm
+  max-http-request-header-size: 655360
+
+spring:
+  application:
+    name: scm
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-test-query: select 1
+      read-only: false
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      maximum-pool-size: 10
+logging:
+  level:
+    scm.erp.sale.plan.mapper: DEBUG  # 打印Mapper接口的SQL执行日志
+#mybatis:
+#  mapper-locations: classpath*:scm/erp/**/mapper/*Mapper.xml,classpath*:scm/core/mybatis/mapper/*Mapper.xml
+#  type-aliases-package: scm.sale.*.domain
+#  configuration:
+#    default-enum-type-handler: scm.core.mybatis.type.EnumValueTypeHandler
+#    map-underscore-to-camel-case: true
+#    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+mybatis:
+  # 新增 classpath:mapper/*Mapper.xml 扫描根目录下的 mapper 文件夹
+  mapper-locations:
+    - classpath:mapper/*Mapper.xml  # 扫描 src/main/resources/mapper 下的 XML
+    - classpath*:scm/erp/**/mapper/*Mapper.xml  # 保留原有的 scm/erp 下的扫描
+    - classpath*:scm/core/mybatis/mapper/*Mapper.xml  # 保留原有的 core 下的扫描
+  type-aliases-package: scm.erp.sale.*.domain
+  configuration:
+    default-enum-type-handler: scm.core.mybatis.type.EnumValueTypeHandler
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+  params: count=countSql
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+    username: root
+    password: 666666
+
+
+#seata:
+#  enabled: false
+#  application-id: ${spring.application.name}
+#  tx-service-group: pms_tx_group
+#  config:
+#    type: nacos
+#    nacos:
+#      server-addr: 192.168.48.140:8848
+#      group: seata_group
+#      namespace: seata
+#      username: nacos
+#      password: nacos
+#      data-id: ${spring.application.name}.properties
+#  registry:
+#    type: nacos
+#    nacos:
+#      application: ${spring.application.name}
+#      server-addr: 192.168.48.140:8848
+#      group: seata_group
+#      namespace: seata
+#      username: nacos
+#      password: nacos
+#      cluster: default
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+    username: root
+    password: 666666
+
+seata:
+  enabled: false

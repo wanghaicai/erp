@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="scm.erp.sale.plan.mapper.PlanMapper">
+<!--    <resultMap id="planResultMap"-->
+<!--               type="scm.erp.sale.plan.domain.Plan$Entity"-->
+<!--               extends="scm.core.mybatis.mapper.CommonFieldsMapper.commonFieldsResultMap">-->
+<!--        <id property="id" column="id"/>-->
+<!--        <result property="planCode" column="plan_code"/>-->
+<!--        <result property="planType" column="plan_type"/>-->
+<!--        <result property="customerName" column="customer_name"/>-->
+<!--        <result property="customerCode" column="customer_code"/>-->
+<!--        <result property="freightName" column="freight_name"/>-->
+<!--        <result property="freightCode" column="freight_code"/>-->
+<!--        <result property="salesNumber" column="sales_number"/>-->
+<!--        <result property="salesAmount" column="sales_amount"/>-->
+<!--&lt;!&ndash;        <result property="time" column="time"/>&ndash;&gt;-->
+<!--        <result property="site" column="site"/>-->
+<!--        <result property="status" column="status"/>-->
+<!--    </resultMap>-->
+<!--    新增-->
+    <insert id="insert"
+            parameterType="scm.erp.sale.plan.domain.Plan$Entity">
+        insert into sales_plan(id,
+                               plan_code,
+                               plan_type,
+                               customer_name,
+                               customer_code,
+                               freight_name,
+                               freight_code,
+                               sales_number,
+                               sales_amount,
+--                                time,
+                               site,
+                               status,
+                               create_time,
+                               create_user,
+                               update_time,
+                               update_user,
+                               delete_flag)
+        values (#{id},
+                #{planCode},
+                #{planType},
+                #{customerName},
+                #{customerCode},
+                #{freightName},
+                #{freightCode},
+                #{salesNumber},
+                #{salesAmount},
+--                 #{time},
+                #{site},
+                #{status},
+                #{createTime},
+                #{createUser},
+                #{updateTime},
+                #{updateUser},
+                #{deleteFlag});
+
+
+    </insert>
+<!--    修改-->
+    <update id="update">
+        update sales_plan
+        <set>
+            <if test="planCode!=null and planCode!=''">plan_code = #{planCode},</if>
+            <if test="planType!=null and planType!=''">plan_type = #{planType},</if>
+            <if test="customerName!=null and customerName!=''">customer_name = #{customerName},</if>
+            <if test="freightName!=null and freightName!=''">freight_name = #{freightName},</if>
+            <if test="deleteFlag!=null">delete_flag = #{deleteFlag},</if>
+            <if test="status!=null">status = #{status},</if>
+            update_time = #{updateTime},
+            update_user = #{updateUser}
+        </set>
+        where id = #{id}
+
+    </update>
+<!--    逻辑删除-->
+    <update id="remove">
+        update sales_plan
+        set delete_flag = 1
+        where id = #{id}
+    </update>
+<!--    批量逻辑删除-->
+    <update id="removeByIds">
+        update sales_plan
+        set delete_flag = 1
+        where id in (
+        <foreach collection="list" item="item" separator=",">
+            #{item}
+        </foreach>
+        )
+
+    </update>
+<!--    物理删除-->
+    <delete id="delete" parameterType="string">
+        delete
+        from sales_plan
+        where id = #{id}
+    </delete>
+<!--    批量物理删除-->
+    <delete id="deleteByIds" parameterType="list">
+        delete from sales_plan
+        where id in (
+        <foreach collection="list" item="item" separator=",">
+            #{item}
+        </foreach>
+        )
+    </delete>
+<!--    分页查询-->
+    <select id="exist"
+            resultType="java.lang.Integer">
+        select count(1)
+        from sales_plan
+        where id = #{id}
+    </select>
+<!--    模糊查询-->
+    <select id="select"
+            resultType="scm.erp.sale.plan.domain.Plan$Entity">
+        select *
+        from sales_plan
+        <where>
+            <if test="id!=null and id!=''">and id = #{id}</if>
+            <if test="planCode!=null and planCode!=''">and plan_code = #{planCode}</if>
+            <if test="customerName!=null and customerName!=''">
+                and customer_name like concat('%',#{customerName},'%')
+            </if>
+            <if test="freightName!=null and freightName!=''">
+                and freight_name like concat('%',#{freightName},'%')
+            </if>
+            <if test="site!=null">and site = #{site}</if>
+--             <if test="time!=null">and time = #{time}</if>
+            <if test="status!=null">and status = #{status}</if>
+            <if test="deleteFlag!=null">and delete_flag = #{deleteFlag}</if>
+        </where>
+    </select>
+<!--    更新状态-->
+    <update id="updatePlanStatusEnable" parameterType="String">
+        update sales_plan set status = 1 where id = #{id}
+    </update>
+    <!--    更新状态-->
+    <update id="updatePlanStatusDisable" parameterType="String">
+        update sales_plan set status = 0 where id = #{id}
+    </update>
+    <select id="selectById"
+            resultType="scm.erp.sale.plan.domain.Plan$Entity"
+            parameterType="string">
+            select *
+            from sales_plan
+            where id = #{id}
+    </select>
+<!--    通过编码查询-->
+    <select id="selectByName"
+            resultType="scm.erp.sale.plan.domain.Plan$Entity"
+            parameterType="string">
+        select *
+        from sales_plan
+        where plan_code = #{planCode}
+    </select>
+<!--    通过客户名字模糊查询-->
+<!--    <select id="selectByCustomerName"-->
+<!--            parameterType="scm.erp.sale.plan.domain.Plan$SearchVo"-->
+<!--            resultType="scm.erp.sale.plan.domain.Plan$searchSeriesNameVo">-->
+<!--        select *-->
+<!--        from sales_plan-->
+<!--        <where>-->
+<!--            <if test="CustomerName != null and CustomerName!=''">-->
+<!--                and customer_name like concat('%',#{CustomerName},'%')-->
+<!--            </if>-->
+<!--        </where>-->
+<!--    </select>-->
+</mapper>
