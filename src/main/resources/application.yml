@@ -14,8 +14,8 @@ server:
   tomcat:
     accept-count: 120
     max-connections: 10000
-  servlet:
-    context-path: /scm
+#  servlet:
+#    context-path: /scm
   max-http-request-header-size: 655360
 
 spring:
@@ -43,8 +43,11 @@ logging:
 mybatis:
   # 新增 classpath:mapper/*Mapper.xml 扫描根目录下的 mapper 文件夹
   mapper-locations:
-#    - classpath:mapper/*Mapper.xml  # 扫描 src/main/resources/mapper 下的 XML
-    - classpath*:scm/erp/*/*/mapper/*Mapper.xml  # 保留原有的 scm/erp 下的扫描
+ #   - classpath*:scm/erp/**/mapper/*Mapper.xml
+    - classpath:mapper/*Mapper.xml  # 扫描 src/main/resources/mapper 下的 XML
+#    - classpath*:scm/erp/*/*/mapper/*Mapper.xml  # 保留原有的 scm/erp 下的扫描
+
+
 #    - classpath*:scm/core/mybatis/mapper/*Mapper.xml  # 保留原有的 core 下的扫描
   type-aliases-package: scm.erp.sale.*.domain
   configuration:

@@ -1,12 +1,15 @@
 package scm.erp.sale.plan.mapper;
 
 
+import org.mybatis.spring.annotation.MapperScan;
 import scm.erp.sale.plan.domain.Plan;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
 
 @Mapper
+@MapperScan("scm.erp.sale.plan.mapper")
+
 public interface PlanMapper {
     /**
      * 新增

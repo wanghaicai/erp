@@ -3,7 +3,7 @@
 <mapper namespace="scm.erp.sale.plan.mapper.PlanMapper">
 <!--    <resultMap id="planResultMap"-->
 <!--               type="scm.erp.sale.plan.domain.Plan$Entity"-->
-<!--               extends="scm.core.mybatis.mapper.CommonFieldsMapper.commonFieldsResultMap">-->
+<!--               extends="scm.erp.core.mybatis.mapper.CommonFieldsMapper.commonFieldsResultMap">-->
 <!--        <id property="id" column="id"/>-->
 <!--        <result property="planCode" column="plan_code"/>-->
 <!--        <result property="planType" column="plan_type"/>-->
