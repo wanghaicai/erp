@@ -1,9 +1,7 @@
 package scm.erp.sale.plan.domain;
-
-
-
-//import com.alibaba.excel.annotation.ExcelIgnore;
-//import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnore;
+import com.alibaba.excel.annotation.ExcelProperty;
+import org.apache.poi.hpsf.Decimal;
 import scm.erp.core.domain.CommonFields;
 import scm.erp.core.domain.IConvert;
 import scm.erp.core.mybatis.interceptor.annotation.UUID;
@@ -12,7 +10,6 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
 public class Plan {
@@ -33,8 +30,8 @@ public class Plan {
         private String customerCode;
         private String freightName;
         private String freightCode;
-        private Integer salesNumber;
-        private Float salesAmount;
+        private Float salesNumber;
+        private Decimal salesAmount;
 //        private String time;
         private String site;
         private PlanStatus status;
@@ -70,7 +67,7 @@ public class Plan {
     }
     @Data
     public static class searchFreightNameVo{
-        private String freightNameVo;
+        private String freightName;
     }
 
     /**
@@ -85,29 +82,29 @@ public class Plan {
         private PlanStatus status;
         private Integer deleteFlag;
     }
-//    @Data
-//    public static class ExcelExportVo implements IConvert{
-//        @ExcelProperty("品系")
-//        private String seriesName;
-//        @ExcelProperty("编码")
-//        private String seriesCode;
-//        @ExcelProperty("创建人")
-//        private String createUser;
-//        @ExcelProperty("创建时间")
-//        private LocalDateTime createTime;
-//        @ExcelProperty("状态")
-//        private String statusName;
-//        @ExcelIgnore
-//        private PlanStatus status;
-//        @ExcelProperty("备注")
-//        private String remark;
-//        public String getStatusName(){
-//            if (status!=null){
-//                return status.getName();
-//            }
-//            return statusName;
-//        }
-//    }
+    @Data
+    public static class ExcelExportVo implements IConvert{
+        @ExcelProperty("品系")
+        private String seriesName;
+        @ExcelProperty("编码")
+        private String seriesCode;
+        @ExcelProperty("创建人")
+        private String createUser;
+        @ExcelProperty("创建时间")
+        private LocalDateTime createTime;
+        @ExcelProperty("状态")
+        private String statusName;
+        @ExcelIgnore
+        private PlanStatus status;
+        @ExcelProperty("备注")
+        private String remark;
+        public String getStatusName(){
+            if (status!=null){
+                return status.getName();
+            }
+            return statusName;
+        }
+    }
 //    @Data
 //    public static class ExcelVo implements IConvert{
 //        @ExcelProperty("父级品系")

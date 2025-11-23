@@ -31,7 +31,6 @@ public interface PlanMapper {
      * @return
      */
     Plan.Entity selectById(String id);
-//    Plan.Entity selectAll(String id);
 
     /**
      * 更新
@@ -73,18 +72,35 @@ public interface PlanMapper {
      * @param id 主键
      * @return 结果
      */
-    public int updatePlanStatusEnable(String id);
+    int updatePlanStatusEnable(String id);
     /**
      * 更新状态
      *
      * @param id 主键
      * @return 结果
      */
-    public int updatePlanStatusDisable(String id);
+    int updatePlanStatusDisable(String id);
 
-    int searchPlanCodeVo(String planCode);
-    List<Plan.searchCustomerNameVo> searchCustomerName(Plan.SearchVo searchVo);
-    List<Plan.searchFreightNameVo> searchFreightName(Plan.SearchVo searchVo);
-    List<Plan.searchPlanCodeVo> selectByPlanCode(Plan.SearchVo searchVo);
+    /**
+     * 计划编码查询
+     *
+     * @param planCode
+     * @return
+     */
+    Plan.Entity searchPlanCodeVo(String planCode);
+
+    /**
+     * 客户名称模糊搜索
+     * @param
+     * @return
+     */
+    List<Plan.searchCustomerNameVo> searchCustomerName(Plan.searchCustomerNameVo searchCustomerNameVo);
+
+    /**
+     * 货物名称模糊搜索
+     * @param
+     * @return
+     */
+    List<Plan.searchFreightNameVo> searchFreightName(Plan.searchFreightNameVo searchFreightNameVo);
 }
 

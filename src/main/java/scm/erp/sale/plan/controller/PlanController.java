@@ -1,28 +1,13 @@
 package scm.erp.sale.plan.controller;
-
-
 import com.github.pagehelper.PageInfo;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.stereotype.Controller;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-
 import scm.erp.core.domain.Pg;
 import scm.erp.core.domain.Ret;
 import scm.erp.sale.plan.domain.Plan;
 import scm.erp.sale.plan.service.PlanService;
-
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
 @Slf4j
 @RestController
 @RequestMapping("/plan")
@@ -30,6 +15,7 @@ public class PlanController {
     private final PlanService service;
 
     public PlanController(PlanService service) {
+
         this.service = service;
     }
 
@@ -41,7 +27,6 @@ public class PlanController {
      */
     @GetMapping("/one/{id}")
     public Ret<Plan.Vo> one(@PathVariable String id) {
-        log.info("11111");
         Plan.Vo PlanVo = service.one(id);
         return Ret.ok(PlanVo);
     }

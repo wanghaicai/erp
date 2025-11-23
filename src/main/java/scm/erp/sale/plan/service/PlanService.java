@@ -3,18 +3,12 @@ package scm.erp.sale.plan.service;
 //import com.alibaba.excel.EasyExcel;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.annotations.Mapper;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 import scm.erp.sale.plan.domain.Plan;
-import scm.erp.sale.plan.enums.PlanStatus;
 import scm.erp.sale.plan.mapper.PlanMapper;
-import scm.erp.core.domain.IConvert;
-import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 @Slf4j
@@ -38,21 +32,21 @@ public class PlanService {
     }
     /**
      * 查询客户
-     * @param searchVo
+     * @param searchCustomerNameVo
      * @return
      */
-    public List<Plan.searchCustomerNameVo> searchCustomerName(Plan.SearchVo searchVo) {
-        List<Plan.searchCustomerNameVo> CustomerNameVoList = planmapper.searchCustomerName(searchVo);
+    public List<Plan.searchCustomerNameVo> searchCustomerName(Plan.searchCustomerNameVo searchCustomerNameVo) {
+        List<Plan.searchCustomerNameVo> CustomerNameVoList = planmapper.searchCustomerName(searchCustomerNameVo);
         return CustomerNameVoList;
     }
 
     /**
      * 查询货物
-     * @param searchVo
+     * @param searchFreightNameVo
      * @return
      */
-    public List<Plan.searchFreightNameVo> searchFreightNameVo(Plan.SearchVo searchVo) {
-        List<Plan.searchFreightNameVo> FreightNameVoList = planmapper.searchFreightName(searchVo);
+    public List<Plan.searchFreightNameVo> searchFreightNameVo(Plan.searchFreightNameVo searchFreightNameVo) {
+        List<Plan.searchFreightNameVo> FreightNameVoList = planmapper.searchFreightName(searchFreightNameVo);
         return FreightNameVoList;
     }
 

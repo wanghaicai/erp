@@ -148,23 +148,35 @@
             where id = #{id}
     </select>
 <!--    通过编码查询-->
-    <select id="selectByName"
+    <select id="searchPlanCodeVo"
             resultType="scm.erp.sale.plan.domain.Plan$Entity"
             parameterType="string">
         select *
         from sales_plan
         where plan_code = #{planCode}
     </select>
-<!--    通过客户名字模糊查询-->
-<!--    <select id="selectByCustomerName"-->
-<!--            parameterType="scm.erp.sale.plan.domain.Plan$SearchVo"-->
-<!--            resultType="scm.erp.sale.plan.domain.Plan$searchSeriesNameVo">-->
-<!--        select *-->
-<!--        from sales_plan-->
-<!--        <where>-->
-<!--            <if test="CustomerName != null and CustomerName!=''">-->
-<!--                and customer_name like concat('%',#{CustomerName},'%')-->
-<!--            </if>-->
-<!--        </where>-->
-<!--    </select>-->
+    <!--    通过客户名字模糊查询-->
+    <select id="searchCustomerName"
+            parameterType="scm.erp.sale.plan.domain.Plan$SearchVo"
+            resultType="scm.erp.sale.plan.domain.Plan.searchCustomerNameVo">
+        select *
+        from sales_plan
+        <where>
+            <if test="customerName != null and customerName!=''">
+                and customer_name like concat('%',#{customerName},'%')
+            </if>
+        </where>
+    </select>
+    <!--    货物名称查询-->
+    <select id="searchFreightName"
+            parameterType="scm.erp.sale.plan.domain.Plan$SearchVo"
+            resultType="scm.erp.sale.plan.domain.Plan.searchFreightNameVo">
+        select *
+        from sales_plan
+        <where>
+            <if test="freightName != null and freightName!=''">
+                and freight_name like concat('%',#{freightName},'%')
+            </if>
+        </where>
+    </select>
 </mapper>
