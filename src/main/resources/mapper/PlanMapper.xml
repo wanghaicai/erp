@@ -29,7 +29,6 @@
                                freight_code,
                                sales_number,
                                sales_amount,
---                                time,
                                site,
                                status,
                                create_time,
@@ -45,8 +44,7 @@
                 #{freightName},
                 #{freightCode},
                 #{salesNumber},
-                #{salesAmount},
---                 #{time},
+                #{salesAmount,jdbcType=DECIMAL},
                 #{site},
                 #{status},
                 #{createTime},
@@ -157,8 +155,7 @@
     </select>
     <!--    通过客户名字模糊查询-->
     <select id="searchCustomerName"
-            parameterType="scm.erp.sale.plan.domain.Plan$SearchVo"
-            resultType="scm.erp.sale.plan.domain.Plan.searchCustomerNameVo">
+            parameterType="scm.erp.sale.plan.domain.Plan">
         select *
         from sales_plan
         <where>
@@ -169,8 +166,7 @@
     </select>
     <!--    货物名称查询-->
     <select id="searchFreightName"
-            parameterType="scm.erp.sale.plan.domain.Plan$SearchVo"
-            resultType="scm.erp.sale.plan.domain.Plan.searchFreightNameVo">
+            parameterType="scm.erp.sale.plan.domain.Plan">
         select *
         from sales_plan
         <where>

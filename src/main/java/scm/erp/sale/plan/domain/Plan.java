@@ -9,6 +9,7 @@ import scm.erp.sale.plan.enums.PlanStatus;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -31,7 +32,7 @@ public class Plan {
         private String freightName;
         private String freightCode;
         private Float salesNumber;
-        private Decimal salesAmount;
+        private BigDecimal salesAmount;
 //        private String time;
         private String site;
         private PlanStatus status;
@@ -82,29 +83,29 @@ public class Plan {
         private PlanStatus status;
         private Integer deleteFlag;
     }
-    @Data
-    public static class ExcelExportVo implements IConvert{
-        @ExcelProperty("品系")
-        private String seriesName;
-        @ExcelProperty("编码")
-        private String seriesCode;
-        @ExcelProperty("创建人")
-        private String createUser;
-        @ExcelProperty("创建时间")
-        private LocalDateTime createTime;
-        @ExcelProperty("状态")
-        private String statusName;
-        @ExcelIgnore
-        private PlanStatus status;
-        @ExcelProperty("备注")
-        private String remark;
-        public String getStatusName(){
-            if (status!=null){
-                return status.getName();
-            }
-            return statusName;
-        }
-    }
+//    @Data
+//    public static class ExcelExportVo implements IConvert{
+//        @ExcelProperty("品系")
+//        private String seriesName;
+//        @ExcelProperty("编码")
+//        private String seriesCode;
+//        @ExcelProperty("创建人")
+//        private String createUser;
+//        @ExcelProperty("创建时间")
+//        private LocalDateTime createTime;
+//        @ExcelProperty("状态")
+//        private String statusName;
+//        @ExcelIgnore
+//        private PlanStatus status;
+//        @ExcelProperty("备注")
+//        private String remark;
+//        public String getStatusName(){
+//            if (status!=null){
+//                return status.getName();
+//            }
+//            return statusName;
+//        }
+//    }
 //    @Data
 //    public static class ExcelVo implements IConvert{
 //        @ExcelProperty("父级品系")

@@ -1,8 +1,6 @@
 package scm.erp.sale.order.enums;
-
 import com.fasterxml.jackson.annotation.JsonValue;
 import scm.erp.core.mybatis.type.EnumValue;
-
 public enum OrderStatus {
     // 枚举常量：保持原定义（value + 中文名称通过构造方法传入）
     DEFAULT(0, "默认"),
@@ -21,7 +19,6 @@ public enum OrderStatus {
         this.value = value;
         this.name = name;
     }
-
     // JSON 序列化时返回 value（前端可通过 value 识别状态）
     @JsonValue
     @EnumValue // MyBatis 类型转换注解（关联数据库存储的 value）

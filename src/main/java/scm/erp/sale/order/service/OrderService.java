@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import scm.erp.sale.order.domain.Order;
@@ -13,8 +14,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Slf4j
-@Configuration
-@MapperScan("scm.erp.sale.order.mapper")
+@Service
 public class OrderService {
     private final OrderMapper orderMapper;
     public OrderService(OrderMapper mapper) {this.orderMapper = mapper;}
@@ -86,10 +86,13 @@ public class OrderService {
         log.info("删除订单结果:{}", deleteNum);
     }
 
+    /**
+     *逻辑删除
+     * @param id
+     */
     @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
     public void delete(String id) {
-        int deleteNum = this.orderMapper.delete(id);
-        deleteNum = this.orderMapper.delete(id);
+        int deleteNum = this.orderMapper.delete(id);  // 仅保留一次
         log.info("逻辑删除订单结果:{}", deleteNum);
     }
     /**
@@ -136,19 +139,18 @@ public class OrderService {
         return updateStatus;
     }
     public int updateOrderStatus(Order.OrderStatusUpdateRequest request) {
-        // 获取枚举类型的状态
         OrderStatus status = request.getOrderStatus();
-        int updateStatus = switch (status) {  // 直接用枚举对象匹配
-            case DEFAULT -> orderMapper.updateOrderStatusSign(request.getIds());
-            case SIGN -> orderMapper.updateOrderStatusSign(request.getIds());  // 枚举常量SIGN
-            case ENTRANCE -> orderMapper.updateOrderStatusEntrance(request.getIds());  // 枚举常量ENTRANCE
-            case TARE -> orderMapper.updateOrderStatusTare(request.getIds());  // 枚举常量TARE
-            case SHIPPING -> orderMapper.updateOrderStatusShipping(request.getIds());  // 枚举常量SHIPPING
-            case ROUGH -> orderMapper.updateOrderStatusShipping(request.getIds());
-            case LEAVE -> orderMapper.updateOrderStatusShipping(request.getIds());
-            case FINISH -> orderMapper.updateOrderStatusShipping(request.getIds());
-            case CHECK -> orderMapper.updateOrderStatusShipping(request.getIds());
-            case APPLY -> orderMapper.updateOrderStatusShipping(request.getIds());
+        int updateStatus = switch (status) {
+            case DEFAULT -> orderMapper.updateOrderStatusDefault(request.getIds());
+            case SIGN -> orderMapper.updateOrderStatusSign(request.getIds());
+            case ENTRANCE -> orderMapper.updateOrderStatusEntrance(request.getIds());
+            case TARE -> orderMapper.updateOrderStatusTare(request.getIds());
+            case SHIPPING -> orderMapper.updateOrderStatusShipping(request.getIds());
+            case ROUGH -> orderMapper.updateOrderStatusRough(request.getIds());  // 修正
+            case LEAVE -> orderMapper.updateOrderStatusLeave(request.getIds());  // 修正
+            case FINISH -> orderMapper.updateOrderStatusFinish(request.getIds());  // 修正
+            case CHECK -> orderMapper.updateOrderStatusCheck(request.getIds());  // 修正
+            case APPLY -> orderMapper.updatePlanStatusApply(request.getIds());  // 修正
             default -> {
                 log.error("不支持的状态类型：{}", status);
                 throw new IllegalArgumentException("状态类型不合法");
@@ -157,103 +159,5 @@ public class OrderService {
         log.info("更新状态返回结果:{}", updateStatus);
         return updateStatus;
     }
-    /**
-     * 签到
-     * @param ids
-     * @return
-     */
-    public int updateOrderStatusSign(List<String> ids) {
-        int updateStatus = this.orderMapper
-                .updateOrderStatusSign(ids);
-        log.info("更新状态返回结果:{}", updateStatus);
-        return updateStatus;
-    }
-    /**
-     * 入场
-     * @param ids
-     * @return
-     */
-    public int updateOrderStatusEntrance(List<String> ids) {
-        int updateStatus = this.orderMapper
-                .updateOrderStatusEntrance(ids);
-        log.info("更新状态返回结果:{}", updateStatus);
-        return updateStatus;
-    }
-    /**
-     * 称皮
-     * @param ids
-     * @return
-     */
-    public int updateOrderStatusTare(List<String> ids) {
-        int updateStatus = this.orderMapper
-                .updateOrderStatusTare(ids);
-        log.info("更新状态返回结果:{}", updateStatus);
-        return updateStatus;
-    }
-    /**
-     * 装货
-     * @param ids
-     * @return
-     */
-    public int updateOrderStatusShipping(List<String> ids) {
-        int updateStatus = this.orderMapper
-                .updateOrderStatusShipping(ids);
-        log.info("更新状态返回结果:{}", updateStatus);
-        return updateStatus;
-    }
-    /**
-     * 称毛
-     * @param ids
-     * @return
-     */
-    public int updateOrderStatusRough(List<String> ids) {
-        int updateStatus = this.orderMapper
-                .updateOrderStatusRough(ids);
-        log.info("更新状态返回结果:{}", updateStatus);
-        return updateStatus;
-    }
-    /**
-     * 出厂
-     * @param ids
-     * @return
-     */
-    public int updateOrderStatusLeave(List<String> ids) {
-        int updateStatus = this.orderMapper
-                .updateOrderStatusLeave(ids);
-        log.info("更新状态返回结果:{}", updateStatus);
-        return updateStatus;
-    }
-    /**
-     * 完成
-     * @param ids
-     * @return
-     */
-    public int updateOrderStatusFinish(List<String> ids) {
-        int updateStatus = this.orderMapper
-                .updateOrderStatusFinish(ids);
-        log.info("更新状态返回结果:{}", updateStatus);
-        return updateStatus;
-    }
-    /**
-     * 审核
-     * @param ids
-     * @return
-     */
-    public int updateOrderStatusCheck(List<String> ids) {
-        int updateStatus = this.orderMapper
-                .updateOrderStatusCheck(ids);
-        log.info("更新状态返回结果:{}", updateStatus);
-        return updateStatus;
-    }
-    /**
-     * 申请
-     * @param ids
-     * @return
-     */
-    public int updatePlanStatusApply(List<String> ids) {
-        int updateStatus = this.orderMapper
-                .updatePlanStatusApply(ids);
-        log.info("更新状态返回结果:{}", updateStatus);
-        return updateStatus;
-    }
+
 }

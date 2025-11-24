@@ -1,10 +1,7 @@
 package scm.erp.sale.plan.service;
-
-//import com.alibaba.excel.EasyExcel;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.mybatis.spring.annotation.MapperScan;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import scm.erp.sale.plan.domain.Plan;
@@ -12,10 +9,7 @@ import scm.erp.sale.plan.mapper.PlanMapper;
 import java.util.List;
 import java.util.stream.Collectors;
 @Slf4j
-//@Service
-@Configuration
-@MapperScan("scm.erp.sale.plan.mapper")
-//@Mapper
+@Service
 public class PlanService {
     private final PlanMapper planmapper;
     public PlanService(PlanMapper mapper) {this.planmapper = mapper;}

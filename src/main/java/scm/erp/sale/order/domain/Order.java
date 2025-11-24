@@ -14,6 +14,7 @@ import scm.erp.sale.order.enums.OrderStatus;
 import scm.erp.sale.plan.domain.Plan;
 import scm.erp.sale.refund.enums.RefundStatus;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -29,14 +30,14 @@ public class Order {
         private String site;
         private String customerName;
         private Float number;
-        private Decimal amount;
+        private BigDecimal amount = BigDecimal.ZERO;
         private String carNumber;
         private String trailerNumber;
         private String driverName;
         private Integer phone;
         private String freightName;
         private String freightCode;
-        private Decimal freightPrice;
+        private BigDecimal freightPrice = BigDecimal.ZERO;
         private String remark;
         private OrderStatus orderStatus;
         private RefundStatus refundStatus;
@@ -65,7 +66,7 @@ public class Order {
      * 订单状态批量更新请求参数类
      */
     @Data
-    public class OrderStatusUpdateRequest {
+    public static class OrderStatusUpdateRequest {
 
         /**
          * 目标状态（枚举类型，不能为空）
