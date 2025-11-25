@@ -31,9 +31,11 @@ public class Plan {
         private String customerCode;
         private String freightName;
         private String freightCode;
+        private String freightPrice;
         private Float salesNumber;
         private BigDecimal salesAmount;
-//        private String time;
+        private String startTime;
+        private String endTime;
         private String site;
         private PlanStatus status;
 

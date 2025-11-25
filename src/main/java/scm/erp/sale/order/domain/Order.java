@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.apache.poi.hpsf.Decimal;
 import scm.erp.core.domain.CommonFields;
 import scm.erp.core.domain.IConvert;
 import scm.erp.core.mybatis.interceptor.annotation.UUID;
@@ -34,7 +33,7 @@ public class Order {
         private String carNumber;
         private String trailerNumber;
         private String driverName;
-        private Integer phone;
+        private String phone;
         private String freightName;
         private String freightCode;
         private BigDecimal freightPrice = BigDecimal.ZERO;
@@ -81,6 +80,19 @@ public class Order {
         private List<String> ids;
 
         // 移除冗余的getOrderStatus方法，通过Lombok @Data自动生成getter，且字段初始化保证非空
+    }
+    public static class BatchDeleteRequest {
+        // 校验规则：ID列表不能为空，且每个ID必须大于0（根据实际业务调整）
+        private List<String> ids;
+
+        // getter/setter 必须有（Spring MVC需要通过setter注入参数）
+        public List<String> getIds() {
+            return ids;
+        }
+
+        public void setIds(List<String> ids) {
+            this.ids = ids;
+        }
     }
     /**
      * 搜索

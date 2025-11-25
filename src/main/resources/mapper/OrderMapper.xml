@@ -91,13 +91,11 @@
         where id = #{id}
     </delete>
     <!--    批量物理删除-->
-    <delete id="deleteByIds" parameterType="list">
-        delete from sales_order
-        where id in (
-        <foreach collection="list" item="item" separator=",">
-            #{item}
+    <delete id="deleteByIds" parameterType="java.util.List">
+        DELETE FROM t_order WHERE id IN
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
         </foreach>
-        )
     </delete>
     <!--    模糊查询-->
     <select id="select"
@@ -120,64 +118,22 @@
             <if test="deleteFlag!=null">and delete_flag = #{deleteFlag}</if>
         </where>
     </select>
-    <!--    更新状态-->
-    <update id="updateOrderStatusDefault" parameterType="String">
-        update sales_order set status = 0 where id = #{id}
-    </update>
-    <!--    更新状态-->
-<!--    <update id="updateOrderStatusSign" parameterType="String">-->
-<!--        update sales_order set status = 1 where id = <foreach collection="list" item="item" separator=",">-->
-<!--        #{item}-->
-<!--    </foreach>-->
-<!--    </update>-->
-    <!--    更新状态-->
-    <update id="updateOrderStatusEntrance" parameterType="String">
-        update sales_order set status = 2 where id = <foreach collection="list" item="item" separator=",">
-        #{item}
-    </foreach>
-    </update>
-    <!--    更新状态-->
-    <update id="updateOrderStatusTare" parameterType="String">
-        update sales_order set status = 3 where id = <foreach collection="list" item="item" separator=",">
-        #{item}
-    </foreach>
-    </update>
-    <!--    更新状态-->
-    <update id="updateOrderStatusShipping" parameterType="String">
-        update sales_order set status = 4 where id = <foreach collection="list" item="item" separator=",">
-        #{item}
-    </foreach>
-    </update>
-    <!--    更新状态-->
-    <update id="updateOrderStatusRough" parameterType="String">
-        update sales_order set status = 5 where id = <foreach collection="list" item="item" separator=",">
-        #{item}
-    </foreach>
-    </update>
-    <!--    更新状态-->
-    <update id="updateOrderStatusLeave" parameterType="String">
-        update sales_order set status = 6 where id = <foreach collection="list" item="item" separator=",">
-        #{item}
-    </foreach>
-    </update>
-    <!--    更新状态-->
-    <update id="updateOrderStatusFinish" parameterType="String">
-        update sales_order set status = 7 where id = <foreach collection="list" item="item" separator=",">
-        #{item}
-    </foreach>
-    </update>
-    <!--    更新状态-->
-    <update id="updateOrderStatusCheck" parameterType="String">
-        update sales_order set status = 8 where id = <foreach collection="list" item="item" separator=",">
-        #{item}
-    </foreach>
-    </update>
-    <!--    更新状态-->
-    <update id="updatePlanStatusApply" parameterType="String">
-        update sales_order set status = 9 where id = <foreach collection="list" item="item" separator=",">
-        #{item}
-    </foreach>
-    </update>
+    <select id="searchByCondition" resultType="com.github.pagehelper.IPage">
+        SELECT order_code, plan_code, customer_name, car_number,order_status,refund_status,site
+        FROM sales_order
+        <where>
+            <!-- 动态拼接搜索条件 -->
+            <if test="search.orderCode != null">AND order_code LIKE CONCAT('%', #{search.orderCode}, '%')</if>
+            <if test="search.planCode != null">AND plan_code LIKE CONCAT('%', #{search.planCode})</if>
+            <if test="search.customerName != null">AND customer_name LIKE CONCAT('%', #{search.customerName})</if>
+            <if test="search.carNumber != null">AND car_number LIKE CONCAT('%', #{search.carNumber})</if>
+            <if test="search.orderStatus != null">AND order_status = #{search.orderStatus}</if>
+            <if test="search.refundStatus != null">AND refund_status = #{search.refundStatus}</if>
+            <if test="search.site != null">AND site = #{search.site}</if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
     <!--    通过id查询-->
     <select id="selectById"
             resultType="scm.erp.sale.order.domain.Order$Entity"
@@ -195,7 +151,7 @@
         where order_code = #{orderCode}
     </select>
     <!-- XML 映射文件：批量更新签到状态 -->
-    <update id="updateOrderStatusSign">
+    <update id="updateOrderStatus">
         UPDATE sales_order
         SET orderStatus = #{orderStatusValue}, update_time = NOW()
         WHERE id IN

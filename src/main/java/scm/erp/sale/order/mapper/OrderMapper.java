@@ -1,7 +1,12 @@
 package scm.erp.sale.order.mapper;
+import com.github.pagehelper.IPage;
 import org.apache.ibatis.annotations.Mapper;
 import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.data.domain.Page;
+import org.springframework.data.repository.query.Param;
 import scm.erp.sale.order.domain.Order;
+import scm.erp.sale.order.enums.OrderStatus;
+
 import java.util.List;
 @Mapper
 @MapperScan("scm.erp.sale.order.mapper")
@@ -60,80 +65,12 @@ public interface OrderMapper {
      * @return
      */
     int deleteByIds(List<String> ids);
-    /**
-     * 更新状态
-     *
-     * @param ids 主键
-     * @return 结果
-     */
-   int updateOrderStatusDefault(List<String> ids);
-    /**
-     * 更新状态
-     *
-     * @param ids 主键
-     * @return 结果
-     */
-   int updateOrderStatusSign(List<String> ids);
-    /**
-     * 更新状态
-     *
-     * @param ids 主键
-     * @return 结果
-     */
-    int updateOrderStatusEntrance(List<String> ids);
-    /**
-     * 更新状态
-     *
-     * @param ids 主键
-     * @return 结果
-     */
-    int updateOrderStatusTare(List<String> ids);
-    /**
-     * 更新状态
-     *
-     * @param ids 主键
-     * @return 结果
-     */
-    int updateOrderStatusShipping(List<String> ids);
-    /**
-     * 更新状态
-     *
-     * @param ids 主键
-     * @return 结果
-     */
-    int updateOrderStatusRough(List<String> ids);
-    /**
-     * 更新状态
-     *
-     * @param ids 主键
-     * @return 结果
-     */
-    int updateOrderStatusLeave(List<String> ids);
-    /**
-     * 更新状态
-     *
-     * @param ids 主键
-     * @return 结果
-     */
-    int updateOrderStatusFinish(List<String> ids);
-    /**
-     * 更新状态
-     *
-     * @param ids 主键
-     * @return 结果
-     */
-    int updateOrderStatusCheck(List<String> ids);
-    /**
-     * 更新状态
-     *
-     * @param ids 主键
-     * @return 结果
-     */
-    int updatePlanStatusApply(List<String> ids);
+
+    // 假设返回的分页结果是Order.Vo类型
+    IPage<Order.Vo> searchByCondition(Page<Order.Vo> page, @Param("search") Order.SearchVo searchVo);
 
     Order.Entity selectByCode(String orderCode);
 
-//    List<Plan.searchCustomerNameVo> searchCustomerName(Plan.SearchVo searchVo);
-//    List<Plan.searchFreightNameVo> searchFreightName(Plan.SearchVo searchVo);
+    int updateOrderStatus(@Param("ids") List<String> ids, @Param("status") OrderStatus status);
 
 }

@@ -1,4 +1,5 @@
 package scm.erp.sale.order.controller;
+import com.github.pagehelper.IPage;
 import com.github.pagehelper.PageInfo;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -6,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import scm.erp.core.domain.BusinessException;
 import scm.erp.core.domain.Pg;
 import scm.erp.core.domain.Ret;
 import scm.erp.sale.order.domain.Order;
@@ -57,6 +59,9 @@ public class OrderController {
         return Ret.ok(ret);
     }
 
+    /**
+     *分页
+     */
     @PostMapping("/page")
     public Ret<Object> page(
             @Validated @RequestBody Pg<Order.Entity, Order.SearchVo> pg) {
@@ -67,7 +72,10 @@ public class OrderController {
                 .getPageInfo();
         return Ret.ok(pageInfo);
     }
-//     单条修改（补充接口）
+
+    /**
+     * 修改状态
+     */
     @PostMapping("/status/{id}")
     public Ret<Integer> updateSingleStatus(
             @PathVariable @NotBlank(message = "id不能为空") String id,
@@ -81,10 +89,49 @@ public class OrderController {
     }
 
 
-//     批量修改（主接口）
+    /**
+     * 批量修改状态
+     */
     @PostMapping("/status/batch")
     public Ret<Integer> batchUpdateStatus(@RequestBody @Valid Order.OrderStatusUpdateRequest request) {
         int updateCount = this.service.updateOrderStatus(request);
         return Ret.ok(updateCount);
+    }
+
+    /**
+     * 删除
+     */
+    @PostMapping("/delete{id}")
+    public Ret<Boolean> delete(@PathVariable String id) {
+        service.delete(id);
+        return Ret.ok(true);
+    }
+
+    /**
+     * 批量删除
+     */
+    @PostMapping("delete/batch")
+    public Ret<Boolean> batchDelete(@RequestBody @Valid Order.BatchDeleteRequest request) {
+        try {
+            service.deleteByIds(request.getIds());
+            return Ret.ok(true); // 无异常则表示删除成功（包括无数据删除，若Service未抛异常）
+        } catch (IllegalArgumentException e) {
+            log.error("批量删除订单参数错误：", e);
+            return Ret.fail(false, e.getMessage()); // 如“删除的订单ID列表不能为空”
+        } catch (BusinessException e) {
+            log.error("批量删除订单业务异常：", e);
+            return Ret.fail(false, e.getMessage()); // 如“未找到待删除的订单记录”
+        } catch (Exception e) {
+            log.error("批量删除订单系统异常：", e);
+            return Ret.fail(false, "删除订单失败，请联系管理员");
+        }
+    }
+    @PostMapping("/search")
+    public Ret<IPage<Order.Vo>> search(@Validated @RequestBody Pg<Order.SearchVo> pg) {
+        // 1. 调用Service层，传入分页参数和搜索条件，获取分页结果
+        IPage<Order.Vo> pageResult = service.search(pg.getPage(), pg.getParams());
+
+        // 2. 将分页结果（包含数据列表和总条数等）返回给前端
+        return Ret.ok(pageResult);
     }
 }
