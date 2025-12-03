@@ -210,11 +210,7 @@ public class OrderService {
         }
     }
 
-    /**
-     *
-     * @param pg
-     * @return
-     */
+
     private Order.SearchVo getSearchVo(Pg<Order.Entity, Order.SearchVo> pg) {
         Order.SearchVo searchVo = pg.getPageData();
 
