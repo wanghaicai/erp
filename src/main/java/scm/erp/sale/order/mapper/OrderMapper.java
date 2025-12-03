@@ -66,8 +66,11 @@ public interface OrderMapper {
      */
     int deleteByIds(List<String> ids);
 
-    // 假设返回的分页结果是Order.Vo类型
-    IPage<Order.Vo> searchByCondition(Page<Order.Vo> page, @Param("search") Order.SearchVo searchVo);
+    // Mapper 接口（强制指定参数别名为 "search"，与 XML 对齐）
+    Page<Order.Entity> searchByCondition(
+            Page<Order.Entity> page,  // 分页参数（PageHelper 自动注入）
+            @Param("search") Order.SearchVo searchVo  // 明确别名：search
+    );
 
     Order.Entity selectByCode(String orderCode);
 

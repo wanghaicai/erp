@@ -1,6 +1,11 @@
 package scm.erp.sale.order.controller;
+import com.alibaba.excel.EasyExcel;
 import com.github.pagehelper.IPage;
+import com.github.pagehelper.Page;
 import com.github.pagehelper.PageInfo;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -13,6 +18,12 @@ import scm.erp.core.domain.Ret;
 import scm.erp.sale.order.domain.Order;
 import scm.erp.sale.order.enums.OrderStatus;
 import scm.erp.sale.order.service.OrderService;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collections;
 @Slf4j
 @RestController
@@ -59,19 +70,19 @@ public class OrderController {
         return Ret.ok(ret);
     }
 
-    /**
-     *分页
-     */
-    @PostMapping("/page")
-    public Ret<Object> page(
-            @Validated @RequestBody Pg<Order.Entity, Order.SearchVo> pg) {
-        PageInfo<Order.Entity> pageInfo = pg
-                .startPage()
-                .selectPage(() -> this.service.list(pg.getPageData()))
-                .closePage()
-                .getPageInfo();
-        return Ret.ok(pageInfo);
-    }
+//    /**
+//     *分页
+//     */
+//    @PostMapping("/page")
+//    public Ret<Object> page(
+//            @Validated @RequestBody Pg<Order.Entity, Order.SearchVo> pg) {
+//        PageInfo<Order.Entity> pageInfo = pg
+//                .startPage()
+//                .selectPage(() -> this.service.list(pg.getPageData()))
+//                .closePage()
+//                .getPageInfo();
+//        return Ret.ok(pageInfo);
+//    }
 
     /**
      * 修改状态
@@ -126,12 +137,42 @@ public class OrderController {
             return Ret.fail(false, "删除订单失败，请联系管理员");
         }
     }
-    @PostMapping("/search")
-    public Ret<IPage<Order.Vo>> search(@Validated @RequestBody Pg<Order.SearchVo> pg) {
-        // 1. 调用Service层，传入分页参数和搜索条件，获取分页结果
-        IPage<Order.Vo> pageResult = service.search(pg.getPage(), pg.getParams());
+    @GetMapping("/download")
+    public void download(HttpServletResponse response) {
+        try {
+            processExcelDownloadHead(response, "品系导入模板");
+            EasyExcel
+                    .write(response.getOutputStream(), Order.ExcelExportVo.class)
+                    .sheet("导入模板")
+                    .doWrite(new ArrayList<>());
+        } catch (IOException e) {
+            throw new RuntimeException("下载模板失败!");
+        }
+    }
+    void processExcelDownloadHead(HttpServletResponse response, String fileName)
+            throws UnsupportedEncodingException {
+        response.setHeader("Access-Control-Expose-Headers",
+                "Content-Disposition");
+        response.setContentType("application/octet-stream");
+        String encodeFileName = URLEncoder.encode(fileName+ ".xlsx", StandardCharsets.UTF_8);
+        response.setHeader("Content-Disposition", "attachment;filename=" + encodeFileName+";fileType=xlsx");
 
-        // 2. 将分页结果（包含数据列表和总条数等）返回给前端
-        return Ret.ok(pageResult);
+    }
+    /**
+     * 订单分页模糊查询（支持多条件组合+参数校验+异常统一响应）
+     * @param pg 分页参数+模糊查询条件封装（Pg工具类，含pageNum/pageSize/pageData）
+     * @return 标准化分页响应（含总条数、数据列表、分页信息）
+     */
+    @PostMapping("/search")
+    @ApiOperation(value = "订单分页模糊查询", notes = "支持订单编号、客户名称、车牌号模糊查询，状态精准查询")
+    public Ret<PageInfo<Order.Entity>> searchOrder(
+            @RequestBody
+            @ApiParam(value = "分页参数+查询条件", required = true)
+            @Valid Pg<Order.Entity, Order.SearchVo> pg // @Valid触发Pg内pageNum/pageSize的@NotNull校验
+    ) {
+        // 直接调用Service方法（异常由全局处理器统一捕获）
+        PageInfo<Order.Entity> pageInfo = service.search(pg);
+        return Ret.ok( pageInfo,"订单模糊查询成功");
     }
 }
+

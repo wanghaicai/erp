@@ -13,6 +13,8 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
+
 @Data
 public class Pg<T, S> {
     Logger log = LoggerFactory.getLogger("Pg");
@@ -42,15 +44,27 @@ public class Pg<T, S> {
         return this.page(page);
     }
 
-    public Pg<T, S> selectPage(ISelect<T> select) {
-        this.pageInfo = new PageInfo<>(select.selectData());
+//    public Pg<T, S> selectPage(ISelect<T> select) {
+//        this.pageInfo = new PageInfo<>(select.selectData());
+//        return this;
+//    }
+
+    // 执行查询：接收 lambda 表达式（Mapper 查询逻辑），获取结果并封装 PageInfo
+    public Pg<T, S> selectPage(Supplier<List<T>> query) {
+        List<T> list = query.get(); // 执行 Mapper 查询（PageHelper 自动分页）
+        this.pageInfo = new PageInfo<>(list); // 基于查询结果创建 PageInfo
         return this;
     }
 
-    public Pg<T, S> closePage() {
-        this.page.close();
-        return this;
+    // 关闭分页：清理 PageHelper 的 ThreadLocal，避免内存泄漏
+    public void closePage() {
+        PageHelper.clearPage();
     }
+
+//    public Pg<T, S> closePage() {
+//        this.page.close();
+//        return this;
+//    }
 
     public interface ISelect<T> {
         List<T> selectData();

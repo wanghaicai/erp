@@ -118,22 +118,66 @@
             <if test="deleteFlag!=null">and delete_flag = #{deleteFlag}</if>
         </where>
     </select>
-    <select id="searchByCondition" resultType="com.github.pagehelper.IPage">
-        SELECT order_code, plan_code, customer_name, car_number,order_status,refund_status,site
+<!--    <select id="searchByCondition" resultType="scm.erp.sale.order.domain.Order$Entity">-->
+<!--        SELECT order_code, plan_code, customer_name, car_number,order_status,refund_status,site-->
+<!--        FROM sales_order-->
+<!--        <where>-->
+<!--            &lt;!&ndash; 动态拼接搜索条件 &ndash;&gt;-->
+<!--            <if test="search.orderCode != null">AND order_code LIKE CONCAT('%', #{search.orderCode}, '%')</if>-->
+<!--            <if test="search.planCode != null">AND plan_code LIKE CONCAT('%', #{search.planCode})</if>-->
+<!--            <if test="search.customerName != null">AND customer_name LIKE CONCAT('%', #{search.customerName})</if>-->
+<!--            <if test="search.carNumber != null">AND car_number LIKE CONCAT('%', #{search.carNumber})</if>-->
+<!--            <if test="search.orderStatus != null">AND order_status = #{search.orderStatus}</if>-->
+<!--            <if test="search.refundStatus != null">AND refund_status = #{search.refundStatus}</if>-->
+<!--            <if test="search.site != null">AND site = #{search.site}</if>-->
+<!--        </where>-->
+<!--        ORDER BY create_time DESC-->
+<!--    </select>-->
+    <select id="searchByCondition" resultType="scm.erp.sale.order.domain.Order$Entity">
+        SELECT
+        order_code,
+        plan_code,
+        customer_name AS customerName,
+        car_number AS carNumber,
+        order_status AS orderStatus,
+        refund_status AS refundStatus,
+        site
         FROM sales_order
         <where>
-            <!-- 动态拼接搜索条件 -->
-            <if test="search.orderCode != null">AND order_code LIKE CONCAT('%', #{search.orderCode}, '%')</if>
-            <if test="search.planCode != null">AND plan_code LIKE CONCAT('%', #{search.planCode})</if>
-            <if test="search.customerName != null">AND customer_name LIKE CONCAT('%', #{search.customerName})</if>
-            <if test="search.carNumber != null">AND car_number LIKE CONCAT('%', #{search.carNumber})</if>
-            <if test="search.orderStatus != null">AND order_status = #{search.orderStatus}</if>
-            <if test="search.refundStatus != null">AND refund_status = #{search.refundStatus}</if>
-            <if test="search.site != null">AND site = #{search.site}</if>
+            <!-- 1. 关键修复：先判断 search 是否非 null，再判断 deleteFlag -->
+            <if test="search != null and search.deleteFlag == null">
+                AND delete_flag = 0
+            </if>
+            <if test="search != null and search.deleteFlag != null">
+                AND delete_flag = #{search.deleteFlag}
+            </if>
+
+            <!-- 2. 其他条件统一添加 search != null 判断，避免空指针 -->
+            <if test="search != null and search.orderCode != null and search.orderCode != ''">
+                <!-- 3. 模糊查询语法兼容（替换 || 为 CONCAT，适配 MySQL） -->
+                AND order_code LIKE CONCAT('%', #{search.orderCode}, '%')
+            </if>
+            <if test="search != null and search.planCode != null and search.planCode != ''">
+                AND plan_code LIKE CONCAT('%', #{search.planCode})  <!-- 前缀模糊 -->
+            </if>
+            <if test="search != null and search.customerName != null and search.customerName != ''">
+                AND customer_name LIKE CONCAT('%', #{search.customerName})  <!-- 前缀模糊 -->
+            </if>
+            <if test="search != null and search.carNumber != null and search.carNumber != ''">
+                AND car_number LIKE CONCAT('%', #{search.carNumber})  <!-- 前缀模糊 -->
+            </if>
+            <if test="search != null and search.orderStatus != null">
+                AND order_status = #{search.orderStatus.code}  <!-- 枚举正常取值 -->
+            </if>
+            <if test="search != null and search.refundStatus != null">
+                AND refund_status = #{search.refundStatus.code}
+            </if>
+            <if test="search != null and search.site != null and search.site != ''">
+                AND site = #{search.site}
+            </if>
         </where>
         ORDER BY create_time DESC
     </select>
-
     <!--    通过id查询-->
     <select id="selectById"
             resultType="scm.erp.sale.order.domain.Order$Entity"

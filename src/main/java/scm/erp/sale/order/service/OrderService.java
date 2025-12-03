@@ -1,7 +1,5 @@
 package scm.erp.sale.order.service;
 
-import com.github.pagehelper.IPage;
-import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -12,11 +10,13 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
+import scm.erp.core.domain.BusinessException;
 import scm.erp.core.domain.Pg;
 import scm.erp.sale.order.domain.Order;
 import scm.erp.sale.order.enums.OrderStatus;
 import scm.erp.sale.order.mapper.OrderMapper;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -28,7 +28,7 @@ public class OrderService {
     /**
      * 全部查询
      */
-    public static List<Order.Entity> list(Order.SearchVo searchVo) {
+    public List<Order.Entity> list(Order.SearchVo searchVo) {
         List<Order.Entity> entityList = this.orderMapper.select(searchVo);
         log.info("查询数量:{}", entityList.size());
         return entityList;
@@ -45,6 +45,8 @@ public class OrderService {
      * 新增
      */
     public String insert(Order.Vo vo) {
+        String id = UUID.randomUUID().toString().replace("-", "");
+        vo.setId(id);
         log.info("准备新增订单...");
         int ret = orderMapper.insert(vo);
         log.info("新增订单结果:{}", ret);
@@ -175,15 +177,72 @@ public class OrderService {
 
         return updateCount;
     }
-    public IPage<Order.SearchVo> search( @Validated @RequestBody Pg<Order.Entity, Order.SearchVo> pg) {
-        // 初始化分页参数（页码从1开始）
-        PageInfo<Order.Entity> pageInfo = pg
-                .startPage()
-                .selectPage(() -> OrderService.list(pg.getPageData()))
-                .closePage()
-                .getPageInfo();
-//        Page<Order.Vo> page = PageHelper.startPage(pageNum, pageSize);
-        return orderMapper.searchByCondition(pageInfo, SearchVo);
-    }
 
+//    public PageInfo<Order.Entity> search(Pg<Order.Entity, Order.SearchVo> pg) {
+//        Order.SearchVo searchVo = getSearchVo(pg);
+//        try {
+//            pg.startPage()
+//                    .selectPage(() -> (List<Order.Entity>) orderMapper.searchByCondition((Page<Order.Entity>) pg.getPage(), searchVo))
+//                    .closePage();
+//            return pg.getPageInfo();
+//        } catch (BusinessException e) {
+//            log.warn("订单查询业务异常：{}", e.getMessage());
+//            throw e;
+//        } catch (Exception e) {
+//            log.error("订单分页查询系统异常：分页参数={}, 查询条件={}", pg, searchVo, e);
+//            throw new BusinessException("订单查询失败，请联系管理员");
+//        }
+//    }
+public PageInfo<Order.Entity> search(Pg<Order.Entity, Order.SearchVo> pg) {
+    Order.SearchVo searchVo = getSearchVo(pg);
+    try {
+        pg.startPage()// PageHelper 开启分页，自动设置 pageNum/pageSize
+                .selectPage(() -> (List<Order.Entity>) orderMapper.searchByCondition(null,searchVo)) // 直接传 searchVo，无需 Page 参数
+                .closePage(); // 关闭分页
+        return pg.getPageInfo();
+    } catch (BusinessException e) {
+        log.warn("订单查询业务异常：{}", e.getMessage());
+        throw e;
+    } catch (Exception e) {
+        log.error("订单分页查询系统异常：分页参数={}, 查询条件={}", pg, searchVo, e);
+        throw new BusinessException("订单查询失败，请联系管理员");
+    }
+}
+
+    private Order.SearchVo getSearchVo(Pg<Order.Entity, Order.SearchVo> pg) {
+        Order.SearchVo searchVo = pg.getPageData();
+
+        // 1. 若查询条件为 null，返回空对象（避免 XML 解析空指针）
+        if (searchVo == null) {
+            return new Order.SearchVo();
+        }
+
+        // 2. 校验逻辑（仅抛异常，不修改字段，校验通过则返回该 searchVo）
+        // 客户名称长度校验
+        if (searchVo.getCustomerName() != null && searchVo.getCustomerName().length() > 50) {
+            throw new BusinessException("客户名称长度不能超过50个字符");
+        }
+
+        // 订单状态合法性校验（注意：枚举类型需校验枚举实例，而非直接对比数字）
+        if (searchVo.getOrderStatus() != null) {
+            // 假设 OrderStatus 是枚举，枚举值包含 0/1/2/4/5/6/7/8（缺少 3？需确认业务）
+            List<OrderStatus> validStatusList = List.of(
+                    OrderStatus.DEFAULT,  // 对应 code=0
+                    OrderStatus.SIGN,   // 对应 code=1（签到）
+                    OrderStatus.ENTRANCE,    // 对应 code=2（入场）
+                    OrderStatus.TARE, // 对应 code=4（称皮）
+                    OrderStatus.SHIPPING,  // 对应 code=5（装货）
+                    OrderStatus.ROUGH, // 对应 code=6（称毛）
+                    OrderStatus.LEAVE,     // 对应 code=7（出厂）
+                    OrderStatus.FINISH,// 对应 code=8（完成）
+                    OrderStatus.CHECK
+            );
+            if (!validStatusList.contains(searchVo.getOrderStatus())) {
+                throw new BusinessException("订单状态无效（仅支持：0-默认、1-签到、2-入场、4-称皮、5-装货、6-称毛、7-出厂、8-完成）");
+            }
+        }
+
+        // 3. 校验通过，返回原始查询条件（非 null）
+        return searchVo;
+    }
 }
