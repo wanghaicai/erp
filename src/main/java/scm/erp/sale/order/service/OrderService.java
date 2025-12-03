@@ -5,6 +5,9 @@ import com.github.pagehelper.PageInfo;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,10 +19,13 @@ import scm.erp.sale.order.enums.OrderStatus;
 import scm.erp.sale.order.mapper.OrderMapper;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -41,13 +47,6 @@ public class OrderService {
         return entityList;
     }
 
-
-    /**
-     * 查询计划编码
-     */
-    public String searchOrderCode(Order.searchOrderCodeVo searchVo) {
-        return searchVo.getOrderCode();
-    }
 
     /**
      * 新增
@@ -138,58 +137,6 @@ public class OrderService {
         }
     }
 
-    public void exportOrder(Order.SearchVo searchVo, HttpServletResponse response) throws IOException {
-        StopWatch stopWatch = new StopWatch();
-        stopWatch.start("导出订单数据");
-
-        // 1. 校验查询条件（复用校验逻辑）
-        Order.SearchVo validSearchVo = getSearchVoForExport(searchVo);
-
-        // 2. 查询符合条件的订单数据（优化点：限制最大导出量，避免OOM）
-        int maxExportSize = 10000; // 根据业务场景调整最大导出量
-        List<Order.Entity> entityList = orderMapper.select(validSearchVo);
-
-        // 校验导出数量，超过阈值提示分批导出
-        if (entityList.size() > maxExportSize) {
-            throw new BusinessException(String.format("导出数据量过大（%d条），请缩小查询范围或分批导出（单次最大%d条）",
-                    entityList.size(), maxExportSize));
-        }
-        log.info("导出订单数量：{}，耗时：{}ms", entityList.size(), stopWatch.getLastTaskTimeMillis());
-
-        // 3. 转换为Excel导出VO（优化点：使用并行流处理大量数据，注意线程安全）
-        stopWatch.start("数据转换");
-        List<Order.ExcelExportVo> exportList = entityList.parallelStream()
-                .map(Order.ExcelExportVo::fromEntity)
-                .collect(Collectors.toList());
-        log.info("数据转换完成，耗时：{}ms", stopWatch.getLastTaskTimeMillis());
-
-        // 4. 写入Excel并响应（优化点：设置响应头编码，使用缓冲流）
-        stopWatch.start("Excel写入");
-        try {
-            // 设置响应头（解决中文文件名乱码问题）
-            String fileName = URLEncoder.encode("订单数据", StandardCharsets.UTF_8.name()) + ".xlsx";
-            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-            response.setHeader("Content-Disposition", "attachment;filename=" + fileName + ";filename*=UTF-8''" + fileName);
-            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-
-            // 优化EasyExcel写入：关闭自动关闭流，手动控制
-            EasyExcel.write(response.getOutputStream(), Order.ExcelExportVo.class)
-                    .sheet("订单数据")
-                    .doWrite(exportList);
-        } finally {
-            // 确保流关闭（虽然EasyExcel会自动关闭，但手动关闭更安全）
-            if (response.getOutputStream() != null) {
-                try {
-                    response.getOutputStream().flush();
-                } catch (IOException e) {
-                    log.error("流刷新失败", e);
-                }
-            }
-        }
-        stopWatch.stop();
-        log.info("导出完成，总耗时：{}ms", stopWatch.getTotalTimeMillis());
-    }
-
 
     /**
      * 批量新增
@@ -261,58 +208,101 @@ public class OrderService {
     }
 
     /**
-     * 导出订单（查询全量数据，跳过分页）
+     *
+     * @param searchVo
+     * @param filePath
      */
-    public List<Order.Entity> export(Order.SearchVo searchVo) {
-        // 1. 复用统一的查询条件处理（保证校验逻辑一致）
+    // 导出订单到 Excel
+    public void exportToExcel(Order.SearchVo searchVo, String filePath) {
+        // 统一处理查询条件
         Order.SearchVo validVo = getValidSearchVo(searchVo);
 
-        try {
-            // 2. 导出时强制关闭分页（防止PageHelper上下文残留导致分页）
-            PageHelper.clearPage();
-            return orderMapper.searchByCondition(validVo);
-        } catch (BusinessException e) {
-            log.warn("订单导出业务异常：{}，查询条件={}", e.getMessage(), validVo);
-            throw e;
-        } catch (Exception e) {
-            log.error("订单导出系统异常：查询条件={}", validVo, e);
+        // 查询数据
+        List<Order.Entity> orders = orderMapper.selectExport(validVo);
+
+        // 创建 Excel 文件
+        try (XSSFWorkbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("订单数据");
+
+            // 设置列标题
+            Row headerRow = sheet.createRow(0);
+            String[] headers = {"ID", "订单编号", "计划编号", "客户名称", "车牌号", "订单状态", "退款状态", "站点", "删除标记"};
+            for (int i = 0; i < headers.length; i++) {
+                headerRow.createCell(i).setCellValue(headers[i]);
+            }
+
+            // 填充数据
+            int rowIndex = 1;
+            for (Order.Entity order : orders) {
+                Row row = sheet.createRow(rowIndex++);
+                row.createCell(0).setCellValue(order.getId());
+                row.createCell(1).setCellValue(order.getOrderCode());
+                row.createCell(2).setCellValue(order.getPlanCode());
+                row.createCell(3).setCellValue(order.getCustomerName());
+                row.createCell(4).setCellValue(order.getCarNumber());
+                row.createCell(5).setCellValue(order.getOrderStatus().toString()); // 假设 orderStatus 是枚举类型
+                row.createCell(6).setCellValue(order.getRefundStatus().toString()); // 假设 refundStatus 是枚举类型
+                row.createCell(7).setCellValue(order.getSite());
+                row.createCell(8).setCellValue(order.getDeleteFlag() == 1 ? "已删除" : "未删除");
+            }
+
+            // 自动调整列宽
+            for (int i = 0; i < headers.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            // 保存到文件
+            try (FileOutputStream fileOut = new FileOutputStream(filePath)) {
+                workbook.write(fileOut);
+            }
+        } catch (IOException e) {
+            log.error("订单导出到 Excel 失败", e);
             throw new BusinessException("订单导出失败，请联系管理员");
         }
     }
 
-    /**
-     * 统一处理查询条件（复用校验逻辑：分页查询、导出共用）
-     * 职责：设置默认值、校验必填项、过滤非法参数
-     */
-    private Order.SearchVo getValidSearchVo(Order.SearchVo searchVo) {
-        // 1. 空对象兜底：避免null指针
-        Order.SearchVo validVo = searchVo == null ? new Order.SearchVo() : searchVo;
+    // 查询订单
+    private PageInfo<Order.Entity> queryOrders(Order.SearchVo searchVo, int pageNum, int pageSize) {
+        try {
+            // 开始分页查询
+            PageHelper.startPage(pageNum, pageSize);
+            return new PageInfo<>(orderMapper.searchByCondition(searchVo));
+        } catch (BusinessException e) {
+            log.warn("订单查询业务异常：{}，查询条件={}", e.getMessage(), searchVo);
+            throw e;
+        } catch (Exception e) {
+            logErrorAndThrow("订单分页查询系统异常", e, searchVo);
+        }
+        return null;
+    }
 
-        // 2. 设置默认值：删除标记默认查未删除（0=未删除，1=已删除）
+    // 校验分页参数
+    private void validatePg(Pg<Order.Entity, Order.SearchVo> pg) {
+        if (pg == null) {
+            log.warn("订单分页查询：分页参数pg不能为空");
+            throw new BusinessException("查询参数异常，请刷新重试");
+        }
+    }
+
+    // 通用错误日志输出并抛出异常
+    private void logErrorAndThrow(String message, Exception e, Object... params) {
+        log.error(message + "，查询条件={}", params, e);
+        throw new BusinessException(message + "，请联系管理员");
+    }
+
+    // 统一处理查询条件
+    private Order.SearchVo getValidSearchVo(Order.SearchVo searchVo) {
+        Order.SearchVo validVo = Optional.ofNullable(searchVo).orElse(new Order.SearchVo());
         validVo.setDeleteFlag(0);
 
-        // 3. 可扩展：添加其他校验逻辑（示例）
-        // 校验时间范围：开始时间不能晚于结束时间
-        if (validVo.getStartTime() != null && validVo.getEndTime() != null) {
-            if (validVo.getStartTime().after(validVo.getEndTime())) {
+        // 校验时间范围
+        if (validVo.getCreateTime() != null && validVo.getUpdateTime() != null) {
+            if (validVo.getCreateTime().after(validVo.getUpdateTime())) {
                 throw new BusinessException("开始时间不能晚于结束时间");
             }
         }
 
-        // 4. 可扩展：过滤非法参数（示例：订单状态只能是指定枚举值）
-        if (validVo.getOrderStatus() != null && !isValidOrderStatus(validVo.getOrderStatus())) {
-            throw new BusinessException("订单状态非法");
-        }
-
         return validVo;
-    }
-
-    /**
-     * 辅助方法：校验订单状态是否合法（根据实际枚举调整）
-     */
-    private boolean isValidOrderStatus(Integer orderStatus) {
-        // 示例：假设合法状态为 0-待支付、1-已支付、2-已取消、3-已完成
-        return orderStatus >= 0 && orderStatus <= 8;
     }
 
     private Order.SearchVo getSearchVo(Pg<Order.Entity, Order.SearchVo> pg) {

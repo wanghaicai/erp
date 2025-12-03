@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import scm.erp.core.domain.BusinessException;
@@ -19,8 +20,7 @@ import scm.erp.sale.order.domain.Order;
 import scm.erp.sale.order.enums.OrderStatus;
 import scm.erp.sale.order.service.OrderService;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
+import java.io.*;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -29,7 +29,11 @@ import java.util.Collections;
 @RestController
 @RequestMapping("/order")
 public class OrderController {
+    @Autowired
     private final OrderService service;
+    @Autowired
+    private OrderService orderService;
+
     public  OrderController(OrderService service) {
         this.service = service;
     }
@@ -122,34 +126,6 @@ public class OrderController {
             return Ret.fail(false, "删除订单失败，请联系管理员");
         }
     }
-    @GetMapping("/export")
-    @ApiOperation(value = "订单数据导出", notes = "根据查询条件导出订单数据为Excel，单次最大导出10000条")
-    public void exportOrder(
-            @Validated Order.SearchVo searchVo,
-            HttpServletResponse response
-    ) {
-        try {
-            // 设置响应头（移到Controller统一处理，职责分离）
-            processExcelDownloadHead(response, "订单数据");
-            service.exportOrder(searchVo, response);
-        } catch (BusinessException e) { // 优先捕获业务异常，友好提示
-            log.error("订单导出业务异常：{}", e.getMessage());
-            throw e;
-        } catch (Exception e) {
-            log.error("订单导出系统异常", e);
-            throw new BusinessException("订单导出失败，请联系管理员");
-        }
-    }
-
-    /**
-     * 统一处理Excel下载响应头
-     */
-    private void processExcelDownloadHead(HttpServletResponse response, String fileName) throws UnsupportedEncodingException {
-        String encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8.name()) + ".xlsx";
-        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        response.setHeader("Content-Disposition", "attachment;filename=" + encodedFileName + ";filename*=UTF-8''" + encodedFileName);
-        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-    }
     /**
      * 订单分页模糊查询（支持多条件组合+参数校验+异常统一响应）
      * @param pg 分页参数+模糊查询条件封装（Pg工具类，含pageNum/pageSize/pageData）
@@ -165,6 +141,26 @@ public class OrderController {
         // 直接调用Service方法（异常由全局处理器统一捕获）
         PageInfo<Order.Entity> pageInfo = service.search(pg);
         return Ret.ok( pageInfo,"订单模糊查询成功");
+    }
+    // 导出订单到 Excel
+    @PostMapping("/export")
+    public void exportToExcel(@RequestBody Order.SearchVo searchVo, HttpServletResponse response) throws IOException {
+        String filePath = "/path/to/exported_orders.xlsx"; // 可以改为动态路径
+        orderService.exportToExcel(searchVo, filePath);
+
+        // 设置响应头
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader("Content-Disposition", "attachment; filename=orders.xlsx");
+
+        // 读取文件并输出到响应流
+        try (InputStream in = new FileInputStream(filePath);
+             OutputStream out = response.getOutputStream()) {
+            byte[] buffer = new byte[1024];
+            int len;
+            while ((len = in.read(buffer)) != -1) {
+                out.write(buffer, 0, len);
+            }
+        }
     }
 }
 

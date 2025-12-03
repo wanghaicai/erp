@@ -89,7 +89,7 @@ public interface OrderMapper {
             @Param("searchVo") Order.SearchVo searchVo  // 仅保留查询条件参数
     );
 
-    Order.Entity selectByCode(String orderCode);
+
 
     int updateOrderStatus(@Param("ids") List<String> ids, @Param("status") OrderStatus status);
 

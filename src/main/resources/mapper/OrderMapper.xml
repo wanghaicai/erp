@@ -227,14 +227,8 @@
         from sales_order
         where id = #{id}
     </select>
-    <!--    通过编码查询-->
-    <select id="selectByCode"
-            resultType="scm.erp.sale.order.domain.Order$Entity"
-            parameterType="string">
-        select *
-        from sales_order
-        where order_code = #{orderCode}
-    </select>
+
+
     <!-- XML 映射文件：批量更新签到状态 -->
     <update id="updateOrderStatus">
         UPDATE sales_order

@@ -76,4 +76,7 @@ public class Pg<T, S> {
     }
 
     // 移除未使用的ISelect接口，减少冗余代码
+    public S getCondition() {
+        return this.pageData;
+    }
 }
