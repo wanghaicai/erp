@@ -1,23 +1,9 @@
-#spring:
-#  datasource:
-#    url: jdbc:mysql://localhost:3306/your_database?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
-#    username: root
-#    password: 666666
-#    driver-class-name: com.mysql.cj.jdbc.Driver
-#  # 若使用 JPA，还可配置 JPA 相关属性
-#  jpa:
-#    hibernate:
-#      ddl-auto: update
-#    show-sql: true
 server:
   port: 8080
   tomcat:
     accept-count: 120
     max-connections: 10000
-#  servlet:
-#    context-path: /scm
   max-http-request-header-size: 655360
-
 spring:
   application:
     name: scm
@@ -70,30 +56,6 @@ spring:
     username: root
     password: 666666
 
-
-#seata:
-#  enabled: false
-#  application-id: ${spring.application.name}
-#  tx-service-group: pms_tx_group
-#  config:
-#    type: nacos
-#    nacos:
-#      server-addr: 192.168.48.140:8848
-#      group: seata_group
-#      namespace: seata
-#      username: nacos
-#      password: nacos
-#      data-id: ${spring.application.name}.properties
-#  registry:
-#    type: nacos
-#    nacos:
-#      application: ${spring.application.name}
-#      server-addr: 192.168.48.140:8848
-#      group: seata_group
-#      namespace: seata
-#      username: nacos
-#      password: nacos
-#      cluster: default
 
 ---
 spring:

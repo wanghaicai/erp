@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import scm.erp.sale.plan.domain.Plan;
 import scm.erp.sale.plan.mapper.PlanMapper;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 @Slf4j
 @Service
@@ -58,6 +59,8 @@ public class PlanService {
      * @return
      */
     public String insert(Plan.Vo vo) {
+        String id = UUID.randomUUID().toString().replace("-", "");
+        vo.setId(id);
         log.info("准备新增计划...");
         int ret = planmapper.insert(vo);
         log.info("新增计划结果:{}", ret);
