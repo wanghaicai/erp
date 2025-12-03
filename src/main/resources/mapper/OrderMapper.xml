@@ -135,13 +135,7 @@
 <!--    </select>-->
     <select id="searchByCondition" resultType="scm.erp.sale.order.domain.Order$Entity">
         SELECT
-        order_code,
-        plan_code,
-        customer_name AS customerName,
-        car_number AS carNumber,
-        order_status AS orderStatus,
-        refund_status AS refundStatus,
-        site
+        *
         FROM sales_order
         <where>
             <!-- 1. 关键修复：先判断 search 是否非 null，再判断 deleteFlag -->
@@ -159,6 +153,9 @@
             </if>
             <if test="search != null and search.planCode != null and search.planCode != ''">
                 AND plan_code LIKE CONCAT('%', #{search.planCode})  <!-- 前缀模糊 -->
+            </if>
+            <if test="search != null and search.freightName != null and search.freightName != ''">
+                AND freight_Name LIKE CONCAT('%', #{freightName})  <!-- 前缀模糊 -->
             </if>
             <if test="search != null and search.customerName != null and search.customerName != ''">
                 AND customer_name LIKE CONCAT('%', #{search.customerName})  <!-- 前缀模糊 -->

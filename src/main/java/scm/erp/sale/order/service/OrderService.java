@@ -216,29 +216,21 @@ public PageInfo<Order.Entity> search(Pg<Order.Entity, Order.SearchVo> pg) {
         if (searchVo == null) {
             return new Order.SearchVo();
         }
-
-        // 2. 校验逻辑（仅抛异常，不修改字段，校验通过则返回该 searchVo）
-        // 客户名称长度校验
-        if (searchVo.getCustomerName() != null && searchVo.getCustomerName().length() > 50) {
-            throw new BusinessException("客户名称长度不能超过50个字符");
-        }
-
         // 订单状态合法性校验（注意：枚举类型需校验枚举实例，而非直接对比数字）
         if (searchVo.getOrderStatus() != null) {
-            // 假设 OrderStatus 是枚举，枚举值包含 0/1/2/4/5/6/7/8（缺少 3？需确认业务）
             List<OrderStatus> validStatusList = List.of(
-                    OrderStatus.DEFAULT,  // 对应 code=0
-                    OrderStatus.SIGN,   // 对应 code=1（签到）
-                    OrderStatus.ENTRANCE,    // 对应 code=2（入场）
-                    OrderStatus.TARE, // 对应 code=4（称皮）
-                    OrderStatus.SHIPPING,  // 对应 code=5（装货）
-                    OrderStatus.ROUGH, // 对应 code=6（称毛）
-                    OrderStatus.LEAVE,     // 对应 code=7（出厂）
-                    OrderStatus.FINISH,// 对应 code=8（完成）
+                    OrderStatus.DEFAULT,
+                    OrderStatus.SIGN,
+                    OrderStatus.ENTRANCE,
+                    OrderStatus.TARE,
+                    OrderStatus.SHIPPING,
+                    OrderStatus.ROUGH,
+                    OrderStatus.LEAVE,
+                    OrderStatus.FINISH,
                     OrderStatus.CHECK
             );
             if (!validStatusList.contains(searchVo.getOrderStatus())) {
-                throw new BusinessException("订单状态无效（仅支持：0-默认、1-签到、2-入场、4-称皮、5-装货、6-称毛、7-出厂、8-完成）");
+                throw new BusinessException("订单状态无效（仅支持：0-默认、1-签到、2-入场、3-称皮、4-装货、5-称毛、6-出厂、7-完成、8-申请）");
             }
         }
 

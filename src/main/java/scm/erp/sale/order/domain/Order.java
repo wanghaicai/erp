@@ -67,7 +67,7 @@ public class Order {
      */
     @Data
     public static class SearchVo {
-        private String id;
+//        private String id;
         private String orderCode;
         private String planCode;
         private String site;
