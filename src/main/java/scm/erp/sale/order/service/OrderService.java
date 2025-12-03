@@ -14,7 +14,8 @@ import scm.erp.core.domain.Pg;
 import scm.erp.sale.order.domain.Order;
 import scm.erp.sale.order.enums.OrderStatus;
 import scm.erp.sale.order.mapper.OrderMapper;
-
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -233,17 +234,26 @@ public class OrderService {
         return updateCount;
     }
 
+    /**
+     * 分页查询订单
+     */
     public PageInfo<Order.Entity> search(Pg<Order.Entity, Order.SearchVo> pg) {
-        Order.SearchVo searchVo = getSearchVo(pg);
+        // 1. 空校验：避免传入null导致空指针
+        if (pg == null) {
+            log.warn("订单分页查询：分页参数pg不能为空");
+            throw new BusinessException("查询参数异常，请刷新重试");
+        }
+
+        // 2. 复用统一的查询条件处理（包含校验、默认值设置）
+        Order.SearchVo searchVo = getValidSearchVo(pg.getCondition());
+
         try {
-            pg.startPage()  // PageHelper自动开启分页
-                    // 直接调用Mapper获取List，PageHelper会自动分页
-                    .selectPage(() -> orderMapper.searchByCondition(searchVo))
-                    .closePage();
-            return pg.getPageInfo();
+            // 3. PageHelper简化用法：startPage后直接查询，自动分页（无需手动closePage）
+            PageHelper.startPage(pg.getPageNum(), pg.getPageSize());
+            return new PageInfo<>(orderMapper.searchByCondition(searchVo));
         } catch (BusinessException e) {
-            log.warn("订单查询业务异常：{}", e.getMessage());
-            throw e;
+            log.warn("订单查询业务异常：{}，查询条件={}", e.getMessage(), searchVo);
+            throw e; // 抛出业务异常，由上层统一处理
         } catch (Exception e) {
             log.error("订单分页查询系统异常：分页参数={}, 查询条件={}", pg, searchVo, e);
             throw new BusinessException("订单查询失败，请联系管理员");
@@ -251,19 +261,58 @@ public class OrderService {
     }
 
     /**
-     * 处理导出的查询条件（复用校验逻辑）
+     * 导出订单（查询全量数据，跳过分页）
      */
-    private Order.SearchVo getSearchVoForExport(Order.SearchVo searchVo) {
+    public List<Order.Entity> export(Order.SearchVo searchVo) {
+        // 1. 复用统一的查询条件处理（保证校验逻辑一致）
+        Order.SearchVo validVo = getValidSearchVo(searchVo);
+
+        try {
+            // 2. 导出时强制关闭分页（防止PageHelper上下文残留导致分页）
+            PageHelper.clearPage();
+            return orderMapper.searchByCondition(validVo);
+        } catch (BusinessException e) {
+            log.warn("订单导出业务异常：{}，查询条件={}", e.getMessage(), validVo);
+            throw e;
+        } catch (Exception e) {
+            log.error("订单导出系统异常：查询条件={}", validVo, e);
+            throw new BusinessException("订单导出失败，请联系管理员");
+        }
+    }
+
+    /**
+     * 统一处理查询条件（复用校验逻辑：分页查询、导出共用）
+     * 职责：设置默认值、校验必填项、过滤非法参数
+     */
+    private Order.SearchVo getValidSearchVo(Order.SearchVo searchVo) {
+        // 1. 空对象兜底：避免null指针
         Order.SearchVo validVo = searchVo == null ? new Order.SearchVo() : searchVo;
+
+        // 2. 设置默认值：删除标记默认查未删除（0=未删除，1=已删除）
         validVo.setDeleteFlag(0);
-        Pg pg = pg.getPg();
-        if (pg != null) {
-            pg.setPageNum(null);
-            pg.setPageSize(null);
-            pg.setTotal(null);
+
+        // 3. 可扩展：添加其他校验逻辑（示例）
+        // 校验时间范围：开始时间不能晚于结束时间
+        if (validVo.getStartTime() != null && validVo.getEndTime() != null) {
+            if (validVo.getStartTime().after(validVo.getEndTime())) {
+                throw new BusinessException("开始时间不能晚于结束时间");
+            }
+        }
+
+        // 4. 可扩展：过滤非法参数（示例：订单状态只能是指定枚举值）
+        if (validVo.getOrderStatus() != null && !isValidOrderStatus(validVo.getOrderStatus())) {
+            throw new BusinessException("订单状态非法");
         }
 
         return validVo;
+    }
+
+    /**
+     * 辅助方法：校验订单状态是否合法（根据实际枚举调整）
+     */
+    private boolean isValidOrderStatus(Integer orderStatus) {
+        // 示例：假设合法状态为 0-待支付、1-已支付、2-已取消、3-已完成
+        return orderStatus >= 0 && orderStatus <= 8;
     }
 
     private Order.SearchVo getSearchVo(Pg<Order.Entity, Order.SearchVo> pg) {
