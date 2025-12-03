@@ -39,20 +39,20 @@ public class Order {
         private String freightCode;
         private BigDecimal freightPrice = BigDecimal.ZERO;
         private String remark;
-        private OrderStatus orderStatus;
-        private RefundStatus refundStatus;
-        public OrderStatus getOrderStatus() {
+        private Integer orderStatus;
+        private Integer refundStatus;
+        public String getOrderStatus() {
             if (orderStatus == null) {
-                return OrderStatus.DEFAULT;
+                return OrderStatus.DEFAULT.getName();
             }
-            return orderStatus;
+            return OrderStatus.getByValue(orderStatus);
         }
 
-        public RefundStatus getRefundStatus() {
+        public String getRefundStatus() {
             if (refundStatus == null) {
-                return RefundStatus.APPLY;
+                return RefundStatus.APPLY.getName();
             }
-            return refundStatus;
+            return RefundStatus.getByValue(refundStatus);
         }
     }
 

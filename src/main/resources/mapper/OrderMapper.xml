@@ -150,7 +150,8 @@
     </select>
     <!-- 优化SQL：避免使用select *，明确字段；修复条件判断错误 -->
     <select id="selectExport" resultType="scm.erp.sale.order.domain.Order$Entity">
-        select id, order_code, plan_code, customer_name, car_number, order_status, refund_status, site, delete_flag
+        select order_code,customer_name, car_number,number, order_status, refund_status, site,
+        create_user,create_time,update_time,trailer_number,freight_name,freight_price,amount
         from sales_order
         <where>
             <if test="id != null and id != ''">
@@ -158,9 +159,6 @@
             </if>
             <if test="orderCode != null and orderCode != ''">
                 and order_code = #{orderCode}
-            </if>
-            <if test="planCode != null and planCode != ''">
-                and plan_code = #{planCode}
             </if>
             <if test="customerName != null and customerName != ''">
                 and customer_name like concat('%', #{customerName}, '%')
@@ -170,15 +168,22 @@
             </if>
             <if test="orderStatus != null and orderStatus != ''">
                 and order_status = #{orderStatus}
-            </if> <!-- 修复多余逗号 -->
+            </if>
             <if test="refundStatus != null and refundStatus != ''">
                 and refund_status = #{refundStatus}
-            </if> <!-- 修复判断条件错误（原逻辑为null时生效，反了） -->
+            </if>
             <if test="site != null">
                 and site = #{site}
             </if>
             <if test="deleteFlag != null">
                 and delete_flag = #{deleteFlag}
+            </if>
+
+            <if test="createTime != null">
+                and create_time >= #{createTime}
+            </if>
+            <if test="updateTime != null">
+                and update_time = #{updateTime}
             </if>
         </where>
     </select>

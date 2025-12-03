@@ -36,16 +36,16 @@ public enum OrderStatus {
     }
 
     // 优化后的getByValue方法（放在getter之后，作为工具方法）
-    public static OrderStatus getByValue(Integer value) {
+    public static String getByValue(Integer value) {
         // 防御空指针：若输入value为null，直接返回默认值或抛异常
         if (value == null) {
             log.warn("查询订单状态时传入的value为null，返回默认状态");
-            return DEFAULT;
+            return DEFAULT.getName();
         }
         // 遍历缓存的枚举数组（避免每次调用values()生成新数组）
         for (OrderStatus status : VALUES) {
             if (status.value.equals(value)) {
-                return status;
+                return status.getName();
             }
         }
         // 未找到匹配值时的处理（根据业务需求选择）

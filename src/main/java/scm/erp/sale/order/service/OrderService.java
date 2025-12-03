@@ -5,8 +5,7 @@ import com.github.pagehelper.PageInfo;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -22,8 +21,10 @@ import com.github.pagehelper.PageInfo;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -226,7 +227,7 @@ public class OrderService {
 
             // 设置列标题
             Row headerRow = sheet.createRow(0);
-            String[] headers = {"ID", "订单编号", "计划编号", "客户名称", "车牌号", "订单状态", "退款状态", "站点", "删除标记"};
+            String[] headers = {"订单编号", "客户名称", "车牌号","挂牌号","货物名称","单价","销售金额","数量", "订单状态", "退款状态", "站点", "操作人","创建时间"};
             for (int i = 0; i < headers.length; i++) {
                 headerRow.createCell(i).setCellValue(headers[i]);
             }
@@ -235,15 +236,41 @@ public class OrderService {
             int rowIndex = 1;
             for (Order.Entity order : orders) {
                 Row row = sheet.createRow(rowIndex++);
-                row.createCell(0).setCellValue(order.getId());
-                row.createCell(1).setCellValue(order.getOrderCode());
-                row.createCell(2).setCellValue(order.getPlanCode());
-                row.createCell(3).setCellValue(order.getCustomerName());
-                row.createCell(4).setCellValue(order.getCarNumber());
-                row.createCell(5).setCellValue(order.getOrderStatus().toString()); // 假设 orderStatus 是枚举类型
-                row.createCell(6).setCellValue(order.getRefundStatus().toString()); // 假设 refundStatus 是枚举类型
-                row.createCell(7).setCellValue(order.getSite());
-                row.createCell(8).setCellValue(order.getDeleteFlag() == 1 ? "已删除" : "未删除");
+                row.createCell(0).setCellValue(order.getOrderCode());
+                row.createCell(1).setCellValue(order.getCustomerName());
+                row.createCell(2).setCellValue(order.getCarNumber());
+                row.createCell(3).setCellValue(order.getTrailerNumber());
+                row.createCell(4).setCellValue(order.getFreightName());
+                BigDecimal freightPrice = order.getFreightPrice(); // 假设这是一个 BigDecimal 字段
+                if (freightPrice != null) {
+                    row.createCell(5).setCellValue(freightPrice.doubleValue()); // 使用 doubleValue()
+                }
+                BigDecimal amount = order.getAmount(); // 假设这是一个 BigDecimal 字段
+                if (amount != null) {
+                    row.createCell(6).setCellValue(amount.doubleValue()); // 使用 doubleValue()
+                }
+                row.createCell(7).setCellValue(order.getNumber());
+                row.createCell(8).setCellValue(order.getOrderStatus()); // 假设 orderStatus 是枚举类型
+                row.createCell(9).setCellValue(order.getRefundStatus()); // 假设 refundStatus 是枚举类型
+                row.createCell(10).setCellValue(order.getSite());
+                row.createCell(11).setCellValue(order.getCreateUser());
+                // 1. 定义目标日期格式（按需修改，例如 "yyyy-MM-dd HH:mm:ss" 或 "yyyy年MM月dd日 HH:mm"）
+                DataFormat dataFormat = workbook.createDataFormat();
+                Short formatCode = dataFormat.getFormat("yyyy-MM-dd HH:mm:ss");
+
+// 2. 创建单元格样式并绑定格式
+                CellStyle dateStyle = workbook.createCellStyle();
+                dateStyle.setDataFormat(formatCode); // 关键：绑定日期格式，避免显示为数字
+
+// 3. 赋值并应用样式（直接传入 LocalDateTime）
+                Cell cell = row.createCell(12); // 第13列（索引从0开始）
+                LocalDateTime createTime = order.getCreateTime();
+                if (createTime != null) {
+                    cell.setCellValue(createTime); // POI 4.x+ 直接支持 LocalDateTime
+                } else {
+                    cell.setCellValue(""); // 空值兜底，避免显示 null
+                }
+                cell.setCellStyle(dateStyle);
             }
 
             // 自动调整列宽

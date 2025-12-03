@@ -41,14 +41,14 @@ public enum RefundStatus {
     }
 
     // 【按需添加】根据状态码反向查询枚举（业务中常用，避免重复判断）
-    public static RefundStatus getByValue(Integer value) {
+    public static String getByValue(Integer value) {
         if (value == null) {
             return null; // 或抛出 IllegalArgumentException，根据业务容错需求调整
         }
         // 遍历枚举常量，匹配状态码
         for (RefundStatus status : RefundStatus.values()) {
             if (status.value.equals(value)) {
-                return status;
+                return status.name;
             }
         }
         // 未匹配到状态码时返回 null（或抛出异常）

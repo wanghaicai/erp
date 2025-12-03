@@ -145,7 +145,7 @@ public class OrderController {
     // 导出订单到 Excel
     @PostMapping("/export")
     public void exportToExcel(@RequestBody Order.SearchVo searchVo, HttpServletResponse response) throws IOException {
-        String filePath = "/path/to/exported_orders.xlsx"; // 可以改为动态路径
+        String filePath = "/Users/f1504/Desktop/project/exported_orders.xlsx"; // 可以改为动态路径
         orderService.exportToExcel(searchVo, filePath);
 
         // 设置响应头
