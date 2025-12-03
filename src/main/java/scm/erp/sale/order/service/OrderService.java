@@ -224,7 +224,6 @@ public class OrderService {
         if (searchVo.getCustomerName() != null && searchVo.getCustomerName().length() > 50) {
             throw new BusinessException("客户名称长度不能超过50个字符");
         }
-
         // 订单状态合法性校验（注意：枚举类型需校验枚举实例，而非直接对比数字）
         if (searchVo.getOrderStatus() != null) {
             // 假设 OrderStatus 是枚举，枚举值包含 0/1/2/4/5/6/7/8（缺少 3？需确认业务）
