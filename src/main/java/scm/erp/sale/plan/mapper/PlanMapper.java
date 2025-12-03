@@ -2,9 +2,10 @@ package scm.erp.sale.plan.mapper;
 
 
 import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.data.repository.query.Param;
 import scm.erp.sale.plan.domain.Plan;
 import org.apache.ibatis.annotations.Mapper;
-
+import scm.erp.sale.plan.enums.PlanStatus;
 import java.util.List;
 
 @Mapper
@@ -66,41 +67,12 @@ public interface PlanMapper {
      * @return
      */
     int deleteByIds(List<String> ids);
-    /**
-     * 更新状态
-     *
-     * @param id 主键
-     * @return 结果
-     */
-    int updatePlanStatusEnable(String id);
-    /**
-     * 更新状态
-     *
-     * @param id 主键
-     * @return 结果
-     */
-    int updatePlanStatusDisable(String id);
 
-    /**
-     * 计划编码查询
-     *
-     * @param planCode
-     * @return
-     */
-    Plan.Entity searchPlanCodeVo(String planCode);
 
-    /**
-     * 客户名称模糊搜索
-     * @param
-     * @return
-     */
-    List<Plan.searchCustomerNameVo> searchCustomerName(Plan.searchCustomerNameVo searchCustomerNameVo);
+    List<Plan.Entity> searchByCondition(
+            @Param("searchVo") Plan.SearchVo searchVo  // 仅保留查询条件参数
+    );
 
-    /**
-     * 货物名称模糊搜索
-     * @param
-     * @return
-     */
-    List<Plan.searchFreightNameVo> searchFreightName(Plan.searchFreightNameVo searchFreightNameVo);
+    int updatePlanStatus(@Param("ids") List<String> ids, @Param("status") PlanStatus status);
 }
 

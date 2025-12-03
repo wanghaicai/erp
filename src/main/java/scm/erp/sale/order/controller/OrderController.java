@@ -70,20 +70,6 @@ public class OrderController {
         return Ret.ok(ret);
     }
 
-//    /**
-//     *分页
-//     */
-//    @PostMapping("/page")
-//    public Ret<Object> page(
-//            @Validated @RequestBody Pg<Order.Entity, Order.SearchVo> pg) {
-//        PageInfo<Order.Entity> pageInfo = pg
-//                .startPage()
-//                .selectPage(() -> this.service.list(pg.getPageData()))
-//                .closePage()
-//                .getPageInfo();
-//        return Ret.ok(pageInfo);
-//    }
-
     /**
      * 修改状态
      */
@@ -98,7 +84,6 @@ public class OrderController {
         int updateCount = this.service.updateOrderStatus(request);
         return Ret.ok(updateCount);
     }
-
 
     /**
      * 批量修改状态
@@ -137,26 +122,33 @@ public class OrderController {
             return Ret.fail(false, "删除订单失败，请联系管理员");
         }
     }
-    @GetMapping("/download")
-    public void download(HttpServletResponse response) {
+    @GetMapping("/export")
+    @ApiOperation(value = "订单数据导出", notes = "根据查询条件导出订单数据为Excel，单次最大导出10000条")
+    public void exportOrder(
+            @Validated Order.SearchVo searchVo,
+            HttpServletResponse response
+    ) {
         try {
-            processExcelDownloadHead(response, "品系导入模板");
-            EasyExcel
-                    .write(response.getOutputStream(), Order.ExcelExportVo.class)
-                    .sheet("导入模板")
-                    .doWrite(new ArrayList<>());
-        } catch (IOException e) {
-            throw new RuntimeException("下载模板失败!");
+            // 设置响应头（移到Controller统一处理，职责分离）
+            processExcelDownloadHead(response, "订单数据");
+            service.exportOrder(searchVo, response);
+        } catch (BusinessException e) { // 优先捕获业务异常，友好提示
+            log.error("订单导出业务异常：{}", e.getMessage());
+            throw e;
+        } catch (Exception e) {
+            log.error("订单导出系统异常", e);
+            throw new BusinessException("订单导出失败，请联系管理员");
         }
     }
-    void processExcelDownloadHead(HttpServletResponse response, String fileName)
-            throws UnsupportedEncodingException {
-        response.setHeader("Access-Control-Expose-Headers",
-                "Content-Disposition");
-        response.setContentType("application/octet-stream");
-        String encodeFileName = URLEncoder.encode(fileName+ ".xlsx", StandardCharsets.UTF_8);
-        response.setHeader("Content-Disposition", "attachment;filename=" + encodeFileName+";fileType=xlsx");
 
+    /**
+     * 统一处理Excel下载响应头
+     */
+    private void processExcelDownloadHead(HttpServletResponse response, String fileName) throws UnsupportedEncodingException {
+        String encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8.name()) + ".xlsx";
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader("Content-Disposition", "attachment;filename=" + encodedFileName + ";filename*=UTF-8''" + encodedFileName);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
     }
     /**
      * 订单分页模糊查询（支持多条件组合+参数校验+异常统一响应）

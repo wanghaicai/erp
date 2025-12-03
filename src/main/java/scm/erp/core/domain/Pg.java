@@ -2,10 +2,9 @@ package scm.erp.core.domain;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.github.pagehelper.Page;
+
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
-
 import lombok.Data;
 import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
@@ -15,59 +14,66 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
+
 @Data
 public class Pg<T, S> {
-    Logger log = LoggerFactory.getLogger("Pg");
+    private static final Logger log = LoggerFactory.getLogger(Pg.class); // 常量日志，避免重复创建
 
     @NotNull(message = "pageSize不能为空")
-    private Integer pageSize;
+    private Integer pageSize = 30;
     @NotNull(message = "pageNum不能为空")
-    private Integer pageNum;
+    private Integer pageNum = 1;
     private Map<String, String> pageOrder;
-    //    private List<T> pageData;
-
     private S pageData;
-
-
+    private int total;
     @JsonIgnore
-    private Page<T> page;
+    private com.github.pagehelper.Page<T> page; // 明确泛型类型，避免歧义
     private PageInfo<T> pageInfo;
 
-    public Pg<T, S> page(Page<T> page) {
+    /**
+     * 设置分页对象
+     */
+    public Pg<T, S> page(com.github.pagehelper.Page<T> page) {
         this.page = page;
         return this;
     }
 
+    /**
+     * 开启分页，默认校验页码和页大小合法性
+     */
     public Pg<T, S> startPage() {
-        Page<T> page = PageHelper.startPage(this.getPageNum(), this.getPageSize());
-        log.info("分页参数设置完毕:pageNum-{},pageSize:{}", this.getPageNum(), this.getPageSize());
+        // 校验页码和页大小，避免非法值（如负数、0）
+        int validPageNum = Math.max(1, this.pageNum);
+        int validPageSize = Math.max(1, Math.min(1000, this.pageSize)); // 限制最大页大小，防止内存溢出
+        com.github.pagehelper.Page<T> page = PageHelper.startPage(validPageNum, validPageSize);
+        log.info("分页参数设置完毕: pageNum={}, pageSize={}", validPageNum, validPageSize);
         return this.page(page);
     }
 
-//    public Pg<T, S> selectPage(ISelect<T> select) {
-//        this.pageInfo = new PageInfo<>(select.selectData());
-//        return this;
-//    }
-
-    // 执行查询：接收 lambda 表达式（Mapper 查询逻辑），获取结果并封装 PageInfo
+    /**
+     * 执行查询并封装分页信息
+     */
     public Pg<T, S> selectPage(Supplier<List<T>> query) {
-        List<T> list = query.get(); // 执行 Mapper 查询（PageHelper 自动分页）
-        this.pageInfo = new PageInfo<>(list); // 基于查询结果创建 PageInfo
+        try {
+            List<T> list = query.get();
+            this.pageInfo = new PageInfo<>(list);
+        } finally {
+            closePage(); // 自动清理分页上下文，避免内存泄漏
+        }
         return this;
     }
 
-    // 关闭分页：清理 PageHelper 的 ThreadLocal，避免内存泄漏
+    /**
+     * 关闭分页：强制清理ThreadLocal，放在finally中更安全
+     */
     public void closePage() {
         PageHelper.clearPage();
     }
 
-//    public Pg<T, S> closePage() {
-//        this.page.close();
-//        return this;
-//    }
-
-    public interface ISelect<T> {
-        List<T> selectData();
+    // setTotal() 方法：设置总记录数（或总页数）
+    public void setTotal(Integer total) {
+        this.total = total;
     }
 
+    // 移除未使用的ISelect接口，减少冗余代码
 }

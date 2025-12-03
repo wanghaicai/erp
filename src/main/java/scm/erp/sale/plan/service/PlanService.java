@@ -1,10 +1,16 @@
 package scm.erp.sale.plan.service;
+
+import com.github.pagehelper.PageInfo;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import scm.erp.core.domain.BusinessException;
+import scm.erp.core.domain.Pg;
 import scm.erp.sale.plan.domain.Plan;
+import scm.erp.sale.plan.enums.PlanStatus;
 import scm.erp.sale.plan.mapper.PlanMapper;
 import java.util.List;
 import java.util.UUID;
@@ -26,34 +32,6 @@ public class PlanService {
         return entityList;
     }
     /**
-     * 查询客户
-     * @param searchCustomerNameVo
-     * @return
-     */
-    public List<Plan.searchCustomerNameVo> searchCustomerName(Plan.searchCustomerNameVo searchCustomerNameVo) {
-        List<Plan.searchCustomerNameVo> CustomerNameVoList = planmapper.searchCustomerName(searchCustomerNameVo);
-        return CustomerNameVoList;
-    }
-
-    /**
-     * 查询货物
-     * @param searchFreightNameVo
-     * @return
-     */
-    public List<Plan.searchFreightNameVo> searchFreightNameVo(Plan.searchFreightNameVo searchFreightNameVo) {
-        List<Plan.searchFreightNameVo> FreightNameVoList = planmapper.searchFreightName(searchFreightNameVo);
-        return FreightNameVoList;
-    }
-
-    /**
-     * 查询计划编码
-     * @param searchVo
-     * @return
-     */
-    public String searchPlanCode(Plan.searchPlanCodeVo searchVo) {
-        return searchVo.getPlanCode();
-    }
-    /**
      * 新增
      * @param vo
      * @return
@@ -66,7 +44,6 @@ public class PlanService {
         log.info("新增计划结果:{}", ret);
         return vo.getId();
     }
-
     /**
      * 更新
      * @param vo
@@ -80,7 +57,6 @@ public class PlanService {
     }
 
     public Plan.Vo one(String id) {
-//        Plan.Entity one = this.planmapper.selectAll(id);
         Plan.Entity one = this.planmapper.selectById(id);
         if (one == null) {
             log.warn("计划不存在!");
@@ -101,7 +77,6 @@ public class PlanService {
             log.info("删除计划结果:{}", idList);
             }
         }
-
 
     /**
      * remove
@@ -156,28 +131,71 @@ public class PlanService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * 启用
-     * @param id
-     * @return
-     */
-    public int updateStatusEnable(String id) {
-        int updateStatus = this.planmapper.updatePlanStatusEnable(id);
-        log.info("更新状态返回结果:{}", updateStatus);
-        return updateStatus;
+    @Transactional(rollbackFor = Exception.class) // 统一添加事务，确保更新原子性
+    public int updatePlanStatus(Plan.PlanStatusUpdateRequest request) {
+        // 1. 参数校验
+        List<String> ids = request.getIds();
+        PlanStatus status = request.getPalnStatus();
+
+        if (CollectionUtils.isEmpty(ids)) {
+            log.error("更新订单状态失败：ID列表为空");
+            throw new IllegalArgumentException("订单ID列表不能为空");
+        }
+        if (status == null) {
+            log.error("更新订单状态失败：状态为null");
+            throw new IllegalArgumentException("订单状态不能为空");
+        }
+        // 2. 调用Mapper层统一的状态更新方法（传入ID列表和状态枚举）
+        int updateCount = planmapper.updatePlanStatus(ids, status);
+
+        // 3. 日志记录
+        log.info("更新订单状态成功，状态类型：{}，更新数量：{}，涉及ID列表：{}",
+                status, updateCount, ids);
+
+        return updateCount;
     }
 
-    /**
-     * 禁用
-     * @param id
-     * @return
-     */
-    public int updateStatusDisable(String id) {
-        int updateStatus = this.planmapper.updatePlanStatusDisable(id);
-        log.info("更新状态返回结果:{}", updateStatus);
-        return updateStatus;
+    public PageInfo<Plan.Entity> search(Pg<Plan.Entity, Plan.SearchVo> pg) {
+        Plan.SearchVo searchVo = getSearchVo(pg);
+        try {
+            pg.startPage()  // PageHelper自动开启分页
+                    // 直接调用Mapper获取List，PageHelper会自动分页
+                    .selectPage(() -> planmapper.searchByCondition(searchVo))
+                    .closePage();
+            return pg.getPageInfo();
+        } catch (BusinessException e) {
+            log.warn("订单查询业务异常：{}", e.getMessage());
+            throw e;
+        } catch (Exception e) {
+            log.error("订单分页查询系统异常：分页参数={}, 查询条件={}", pg, searchVo, e);
+            throw new BusinessException("订单查询失败，请联系管理员");
+        }
     }
 
+    private Plan.SearchVo getSearchVo(Pg<Plan.Entity, Plan.SearchVo> pg) {
+        Plan.SearchVo searchVo = pg.getPageData();
 
+        // 1. 若查询条件为 null，返回空对象（避免 XML 解析空指针）
+        if (searchVo == null) {
+            return new Plan.SearchVo();
+        }
+        // 订单状态合法性校验（注意：枚举类型需校验枚举实例，而非直接对比数字）
+        if (searchVo.getStatus() != null) {
+            List<PlanStatus> validStatusList = List.of(
+                    PlanStatus.DEFAULT,
+                    PlanStatus.APPLY,
+                    PlanStatus.REVIEW,
+                    PlanStatus.AGREE,
+                    PlanStatus.REFUSE
+
+            );
+            if (!validStatusList.contains(searchVo.getStatus())) {
+                throw new BusinessException("订单状态无效（仅支持：0-默认、1-签到、2-入场、3-称皮、4-装货、5-称毛、6-出厂、7-完成、8-申请）");
+            }
+        }
+
+        // 3. 校验通过，返回原始查询条件（非 null）
+        return searchVo;
+    }
 }
 

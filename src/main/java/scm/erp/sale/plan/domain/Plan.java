@@ -1,16 +1,20 @@
 package scm.erp.sale.plan.domain;
-import com.alibaba.excel.annotation.ExcelIgnore;
-import com.alibaba.excel.annotation.ExcelProperty;
-import org.apache.poi.hpsf.Decimal;
+
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import org.apache.commons.collections4.CollectionUtils;
+import org.springframework.transaction.annotation.Transactional;
 import scm.erp.core.domain.CommonFields;
 import scm.erp.core.domain.IConvert;
 import scm.erp.core.mybatis.interceptor.annotation.UUID;
+import scm.erp.sale.order.domain.Order;
+import scm.erp.sale.order.enums.OrderStatus;
 import scm.erp.sale.plan.enums.PlanStatus;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.util.List;
+
 
 @Data
 public class Plan {
@@ -33,7 +37,7 @@ public class Plan {
         private String freightCode;
         private String freightPrice;
         private Float salesNumber;
-        private BigDecimal salesAmount;
+        private BigDecimal salesAmount= BigDecimal.ZERO;
         private String startTime;
         private String endTime;
         private String site;
@@ -42,7 +46,7 @@ public class Plan {
 
         public PlanStatus getStatus() {
             if (status==null){
-                return PlanStatus.ENABLE;
+                return PlanStatus.DEFAULT;
             }
             return status;
         }
@@ -58,22 +62,6 @@ public class Plan {
     }
 
     /**
-     * 编码搜索
-     */
-    @Data
-    public static class searchPlanCodeVo{
-        private String planCode;
-    }
-    @Data
-    public static class searchCustomerNameVo{
-        private String customerName;
-    }
-    @Data
-    public static class searchFreightNameVo{
-        private String freightName;
-    }
-
-    /**
      * 查询
      */
     @Data
@@ -85,6 +73,37 @@ public class Plan {
         private PlanStatus status;
         private Integer deleteFlag;
     }
+    @Data
+    public static class PlanStatusUpdateRequest {
+
+        /**
+         * 目标状态（枚举类型，不能为空）
+         */
+        @NotNull(message = "目标状态不能为空")
+        private PlanStatus palnStatus = PlanStatus.DEFAULT; // 初始化默认值，替代冗余的空值判断
+
+        /**
+         * 待更新的订单ID列表（至少1个ID，不能为空）
+         */
+        @NotEmpty(message = "订单ID列表不能为空")
+        private List<String> ids;
+
+        // 移除冗余的getPlanStatus方法，通过Lombok @Data自动生成getter，且字段初始化保证非空
+    }
+    public static class BatchDeleteRequest {
+        // 校验规则：ID列表不能为空，且每个ID必须大于0（根据实际业务调整）
+        private List<String> ids;
+
+        // getter/setter 必须有（Spring MVC需要通过setter注入参数）
+        public List<String> getIds() {
+            return ids;
+        }
+
+        public void setIds(List<String> ids) {
+            this.ids = ids;
+        }
+    }
+
 //    @Data
 //    public static class ExcelExportVo implements IConvert{
 //        @ExcelProperty("品系")

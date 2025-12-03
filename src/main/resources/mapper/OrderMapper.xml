@@ -4,25 +4,25 @@
     <insert id="insert"
             parameterType="scm.erp.sale.order.domain.Order$Entity">
         insert into sales_order(id,
-                               order_code,
-                               plan_code,
-                               site,
-                               customer_name,
-                               number,
-                               amount,
-                               car_number,
-                               trailer_number,
-                               driver_name,
-                               phone,
-                               freight_name,
-                               freight_code,
-                               freight_price,
-                               order_status,
-                               create_time,
-                               create_user,
-                               update_time,
-                               update_user,
-                               delete_flag)
+                                order_code,
+                                plan_code,
+                                site,
+                                customer_name,
+                                number,
+                                amount,
+                                car_number,
+                                trailer_number,
+                                driver_name,
+                                phone,
+                                freight_name,
+                                freight_code,
+                                freight_price,
+                                order_status,
+                                create_time,
+                                create_user,
+                                update_time,
+                                update_user,
+                                delete_flag)
         values (#{id},
                 #{orderCode},
                 #{planCode},
@@ -43,34 +43,51 @@
                 #{updateTime},
                 #{updateUser},
                 #{deleteFlag});
-
-
     </insert>
     <!--    修改-->
     <update id="update">
         update sales_order
         <set>
-            <if test="orderCode!=null and orderCode!=''">order_code = #{orderCode},</if>
-            <if test="planCode!=null and planCode!=''">plan_code = #{planCode},</if>
-            <if test="customerName!=null and customerName!=''">customer_name = #{customerName},</if>
-            <if test="site!=null and site!=''">site = #{site},</if>
-            <if test="freightName!=null and freightName!=''">freight_name = #{freightName},</if>
-            <if test="freightCode!=null and freightCode!=''">freight_code = #{freightCode},</if>
-            <if test="freightPrice!=null and freightPrice!=''">freight_price = #{freightPrice,jdbcType=DECIMAL},</if>
-            <if test="orderStatus!=null and orderStatus!=''">order_status = #{orderStatus},</if>
-            <if test="refundStatus==null and refundStatus!=''">refund_status = #{refundStatus},</if>
-            <if test="deleteFlag!=null">delete_flag = #{deleteFlag},</if>
+            <if test="orderCode!=null and orderCode!=''">
+                order_code = #{orderCode},
+            </if>
+            <if test="planCode!=null and planCode!=''">
+                plan_code = #{planCode},
+            </if>
+            <if test="customerName!=null and customerName!=''">
+                customer_name = #{customerName},
+            </if>
+            <if test="site!=null and site!=''">
+                site = #{site},
+            </if>
+            <if test="freightName!=null and freightName!=''">
+                freight_name = #{freightName},
+            </if>
+            <if test="freightCode!=null and freightCode!=''">
+                freight_code = #{freightCode},
+            </if>
+            <if test="freightPrice!=null and freightPrice!=''">
+                freight_price = #{freightPrice,jdbcType=DECIMAL},
+            </if>
+            <if test="orderStatus!=null and orderStatus!=''">
+                order_status = #{orderStatus},
+            </if>
+            <if test="refundStatus==null and refundStatus!=''">
+                refund_status = #{refundStatus},
+            </if>
+            <if test="deleteFlag!=null">
+                delete_flag = #{deleteFlag},
+            </if>
             update_time = #{updateTime},
             update_user = #{updateUser}
         </set>
         where id = #{id}
-
     </update>
     <!--    逻辑删除-->
     <update id="remove">
         update sales_order
         set delete_flag = 1,
-        update_time = NOW()
+            update_time = NOW()
         where id = #{id}
     </update>
     <!--    批量逻辑删除-->
@@ -82,7 +99,6 @@
             #{item}
         </foreach>
         )
-
     </update>
     <!--    物理删除-->
     <delete id="delete" parameterType="string">
@@ -103,74 +119,102 @@
         select *
         from sales_order
         <where>
-            <if test="id!=null and id!=''">and id = #{id}</if>
-            <if test="orderCode!=null and orderCode!=''">and order_code = #{orderCode}</if>
-            <if test="planCode!=null and planCode!=''">and plan_code = #{planCode}</if>
+            <if test="id!=null and id!=''">
+                and id = #{id}
+            </if>
+            <if test="orderCode!=null and orderCode!=''">
+                and order_code = #{orderCode}
+            </if>
+            <if test="planCode!=null and planCode!=''">
+                and plan_code = #{planCode}
+            </if>
             <if test="customerName!=null and customerName!=''">
                 and customer_name like concat('%',#{customerName},'%')
             </if>
             <if test="carNumber!=null and carNumber!=''">
                 and car_number like concat('%',#{carNumber},'%')
             </if>
-            <if test="orderStatus!=null and orderStatus!=''">order_status = #{orderStatus},</if>
-            <if test="refundStatus==null and refundStatus!=''">refund_status = #{refundStatus},</if>
-            <if test="site!=null">and site = #{site}</if>
-            <if test="deleteFlag!=null">and delete_flag = #{deleteFlag}</if>
+            <if test="orderStatus!=null and orderStatus!=''">
+                order_status = #{orderStatus},
+            </if>
+            <if test="refundStatus==null and refundStatus!=''">
+                refund_status = #{refundStatus},
+            </if>
+            <if test="site!=null">
+                and site = #{site}
+            </if>
+            <if test="deleteFlag!=null">
+                and delete_flag = #{deleteFlag}
+            </if>
         </where>
     </select>
-<!--    <select id="searchByCondition" resultType="scm.erp.sale.order.domain.Order$Entity">-->
-<!--        SELECT order_code, plan_code, customer_name, car_number,order_status,refund_status,site-->
-<!--        FROM sales_order-->
-<!--        <where>-->
-<!--            &lt;!&ndash; 动态拼接搜索条件 &ndash;&gt;-->
-<!--            <if test="search.orderCode != null">AND order_code LIKE CONCAT('%', #{search.orderCode}, '%')</if>-->
-<!--            <if test="search.planCode != null">AND plan_code LIKE CONCAT('%', #{search.planCode})</if>-->
-<!--            <if test="search.customerName != null">AND customer_name LIKE CONCAT('%', #{search.customerName})</if>-->
-<!--            <if test="search.carNumber != null">AND car_number LIKE CONCAT('%', #{search.carNumber})</if>-->
-<!--            <if test="search.orderStatus != null">AND order_status = #{search.orderStatus}</if>-->
-<!--            <if test="search.refundStatus != null">AND refund_status = #{search.refundStatus}</if>-->
-<!--            <if test="search.site != null">AND site = #{search.site}</if>-->
-<!--        </where>-->
-<!--        ORDER BY create_time DESC-->
-<!--    </select>-->
-    <select id="searchByCondition" resultType="scm.erp.sale.order.domain.Order$Entity">
-        SELECT
-        *
-        FROM sales_order
+    <!-- 优化SQL：避免使用select *，明确字段；修复条件判断错误 -->
+    <select id="selectExport" resultType="scm.erp.sale.order.domain.Order$Entity">
+        select id, order_code, plan_code, customer_name, car_number, order_status, refund_status, site, delete_flag
+        from sales_order
         <where>
-            <!-- 1. 关键修复：先判断 search 是否非 null，再判断 deleteFlag -->
-            <if test="search != null and search.deleteFlag == null">
-                AND delete_flag = 0
+            <if test="id != null and id != ''">
+                and id = #{id}
             </if>
-            <if test="search != null and search.deleteFlag != null">
-                AND delete_flag = #{search.deleteFlag}
+            <if test="orderCode != null and orderCode != ''">
+                and order_code = #{orderCode}
             </if>
-
-            <!-- 2. 其他条件统一添加 search != null 判断，避免空指针 -->
-            <if test="search != null and search.orderCode != null and search.orderCode != ''">
-                <!-- 3. 模糊查询语法兼容（替换 || 为 CONCAT，适配 MySQL） -->
-                AND order_code LIKE CONCAT('%', #{search.orderCode}, '%')
+            <if test="planCode != null and planCode != ''">
+                and plan_code = #{planCode}
             </if>
-            <if test="search != null and search.planCode != null and search.planCode != ''">
-                AND plan_code LIKE CONCAT('%', #{search.planCode})  <!-- 前缀模糊 -->
+            <if test="customerName != null and customerName != ''">
+                and customer_name like concat('%', #{customerName}, '%')
             </if>
-            <if test="search != null and search.freightName != null and search.freightName != ''">
-                AND freight_Name LIKE CONCAT('%', #{freightName})  <!-- 前缀模糊 -->
+            <if test="carNumber != null and carNumber != ''">
+                and car_number like concat('%', #{carNumber}, '%')
             </if>
-            <if test="search != null and search.customerName != null and search.customerName != ''">
-                AND customer_name LIKE CONCAT('%', #{search.customerName})  <!-- 前缀模糊 -->
+            <if test="orderStatus != null and orderStatus != ''">
+                and order_status = #{orderStatus}
+            </if> <!-- 修复多余逗号 -->
+            <if test="refundStatus != null and refundStatus != ''">
+                and refund_status = #{refundStatus}
+            </if> <!-- 修复判断条件错误（原逻辑为null时生效，反了） -->
+            <if test="site != null">
+                and site = #{site}
             </if>
-            <if test="search != null and search.carNumber != null and search.carNumber != ''">
-                AND car_number LIKE CONCAT('%', #{search.carNumber})  <!-- 前缀模糊 -->
+            <if test="deleteFlag != null">
+                and delete_flag = #{deleteFlag}
             </if>
-            <if test="search != null and search.orderStatus != null">
-                AND order_status = #{search.orderStatus.code}  <!-- 枚举正常取值 -->
+        </where>
+    </select>
+    <select id="searchByCondition" resultType="scm.erp.sale.order.domain.Order$Entity">
+        select *
+        from sales_order
+        <where>
+            <if test="id!=null and id!=''">
+                and id = #{id}
             </if>
-            <if test="search != null and search.refundStatus != null">
-                AND refund_status = #{search.refundStatus.code}
+            <if test="orderCode!=null and orderCode!=''">
+                and order_code = #{orderCode}
             </if>
-            <if test="search != null and search.site != null and search.site != ''">
-                AND site = #{search.site}
+            <if test="planCode!=null and planCode!=''">
+                and plan_code = #{planCode}
+            </if>
+            <if test="customerName!=null and customerName!=''">
+                and customer_name like concat('%', #{customerName}, '%')
+            </if>
+            <if test="freightName != null and freightName!= ''">
+                and freight_name like concat('%', #{freightName}, '%')
+            </if>
+            <if test="carNumber!=null and carNumber!=''">
+                and car_number like concat('%', #{carNumber}, '%')
+            </if>
+            <if test="orderStatus!=null">
+                order_status = #{orderStatus}
+            </if>
+            <if test="refundStatus!=null">
+                refund_status = #{refundStatus}
+            </if>
+            <if test="site!=null">
+                and site = #{site}
+            </if>
+            <if test="deleteFlag!=null">
+                and delete_flag = #{deleteFlag}
             </if>
         </where>
         ORDER BY create_time DESC
