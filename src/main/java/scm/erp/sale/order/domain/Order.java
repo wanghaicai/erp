@@ -19,6 +19,7 @@ import java.util.List;
 
 @Data
 public class Order {
+    @Data
     public static class Entity
             extends CommonFields
             implements IConvert {
@@ -58,8 +59,24 @@ public class Order {
      */
     @EqualsAndHashCode(callSuper = true)
     @Data
-    public static class Vo extends Plan.Entity {
+    public static class Vo extends Order.Entity {
 
+    }
+    /**
+     * 查询
+     */
+    @Data
+    public static class SearchVo {
+        private String id;
+        private String orderCode;
+        private String planCode;
+        private String site;
+        private String customerName;
+        private String carNumber;
+        private Integer freightName;
+        private OrderStatus orderStatus;
+        private RefundStatus refundStatus;
+        private Integer deleteFlag;
     }
     /**
      * 订单状态批量更新请求参数类
@@ -113,21 +130,7 @@ public class Order {
     public static class searchFreightName{
         private String freightName;
     }
-    /**
-     * 查询
-     */
-    @Data
-    public static class SearchVo {
-        private String id;
-        private String orderCode;
-        private String site;
-        private String customerName;
-        private String carNumber;
-        private Integer freightName;
-        private OrderStatus orderStatus;
-        private RefundStatus refundStatus;
-        private Integer deleteFlag;
-    }
+
     @Data
     public static class ExcelExportVo implements IConvert{
         @ExcelProperty("订单编码")

@@ -118,22 +118,60 @@
             <if test="deleteFlag!=null">and delete_flag = #{deleteFlag}</if>
         </where>
     </select>
-    <select id="searchByCondition" resultType="com.github.pagehelper.IPage">
-        SELECT order_code, plan_code, customer_name, car_number,order_status,refund_status,site
+<!--    <select id="searchByCondition" resultType="scm.erp.sale.order.domain.Order$Entity">-->
+<!--        SELECT order_code, plan_code, customer_name, car_number,order_status,refund_status,site-->
+<!--        FROM sales_order-->
+<!--        <where>-->
+<!--            &lt;!&ndash; 动态拼接搜索条件 &ndash;&gt;-->
+<!--            <if test="search.orderCode != null">AND order_code LIKE CONCAT('%', #{search.orderCode}, '%')</if>-->
+<!--            <if test="search.planCode != null">AND plan_code LIKE CONCAT('%', #{search.planCode})</if>-->
+<!--            <if test="search.customerName != null">AND customer_name LIKE CONCAT('%', #{search.customerName})</if>-->
+<!--            <if test="search.carNumber != null">AND car_number LIKE CONCAT('%', #{search.carNumber})</if>-->
+<!--            <if test="search.orderStatus != null">AND order_status = #{search.orderStatus}</if>-->
+<!--            <if test="search.refundStatus != null">AND refund_status = #{search.refundStatus}</if>-->
+<!--            <if test="search.site != null">AND site = #{search.site}</if>-->
+<!--        </where>-->
+<!--        ORDER BY create_time DESC-->
+<!--    </select>-->
+    <select id="searchByCondition" resultType="scm.erp.sale.order.domain.Order$Entity">
+        SELECT
+        order_code,
+        plan_code,
+        customer_name AS customerName,
+        car_number AS carNumber,
+        order_status AS orderStatus,
+        refund_status AS refundStatus,
+        site
         FROM sales_order
         <where>
-            <!-- 动态拼接搜索条件 -->
-            <if test="search.orderCode != null">AND order_code LIKE CONCAT('%', #{search.orderCode}, '%')</if>
-            <if test="search.planCode != null">AND plan_code LIKE CONCAT('%', #{search.planCode})</if>
-            <if test="search.customerName != null">AND customer_name LIKE CONCAT('%', #{search.customerName})</if>
-            <if test="search.carNumber != null">AND car_number LIKE CONCAT('%', #{search.carNumber})</if>
-            <if test="search.orderStatus != null">AND order_status = #{search.orderStatus}</if>
-            <if test="search.refundStatus != null">AND refund_status = #{search.refundStatus}</if>
-            <if test="search.site != null">AND site = #{search.site}</if>
+            <!-- 全部用 searchVo（与 Mapper 参数名一致） -->
+            <if test="searchVo != null and searchVo.deleteFlag == null">
+                AND delete_flag = 0
+            </if>
+            <if test="searchVo != null and searchVo.deleteFlag != null">
+                AND delete_flag = #{searchVo.deleteFlag}
+            </if>
+            <if test="searchVo != null and searchVo.orderCode != null and searchVo.orderCode != ''">
+                AND order_code LIKE CONCAT('%', #{searchVo.orderCode}, '%')
+            </if>
+            <if test="searchVo != null and searchVo.customerName != null and searchVo.customerName != ''">
+                AND customer_name LIKE CONCAT('%', #{searchVo.customerName})
+            </if>
+            <if test="searchVo != null and searchVo.carNumber != null and searchVo.carNumber != ''">
+                AND car_number LIKE CONCAT('%', #{searchVo.carNumber})
+            </if>
+            <if test="searchVo != null and searchVo.orderStatus != null">
+                AND order_status = #{searchVo.orderStatus.code}
+            </if>
+            <if test="searchVo != null and searchVo.refundStatus != null">
+                AND refund_status = #{searchVo.refundStatus.code}
+            </if>
+            <if test="searchVo != null and searchVo.site != null and searchVo.site != ''">
+                AND site = #{searchVo.site}
+            </if>
         </where>
         ORDER BY create_time DESC
     </select>
-
     <!--    通过id查询-->
     <select id="selectById"
             resultType="scm.erp.sale.order.domain.Order$Entity"

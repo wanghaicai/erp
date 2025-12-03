@@ -56,16 +56,16 @@ public class PlanController {
         return Ret.ok(ret);
     }
 
-    @PostMapping("/page")
-    public Ret<Object> page(
-            @Validated @RequestBody Pg<Plan.Entity, Plan.SearchVo> pg) {
-        PageInfo<Plan.Entity> pageInfo = pg
-                .startPage()
-                .selectPage(() -> this.service.list(pg.getPageData()))
-                .closePage()
-                .getPageInfo();
-        return Ret.ok(pageInfo);
-    }
+//    @PostMapping("/page")
+//    public Ret<Object> page(
+//            @Validated @RequestBody Pg<Plan.Entity, Plan.SearchVo> pg) {
+//        PageInfo<Plan.Entity> pageInfo = pg
+//                .startPage()
+//                .selectPage(() -> this.service.list(pg.getPageData()))
+//                .closePage()
+//                .getPageInfo();
+//        return Ret.ok(pageInfo);
+//    }
     /**
      * 启用
      *
