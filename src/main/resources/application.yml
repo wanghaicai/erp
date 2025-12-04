@@ -4,9 +4,11 @@ server:
     accept-count: 120
     max-connections: 10000
   max-http-request-header-size: 655360
+
 spring:
   application:
     name: scm
+  # 公共数据源配置（所有环境共享）
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
@@ -16,41 +18,48 @@ spring:
       idle-timeout: 600000
       max-lifetime: 1800000
       maximum-pool-size: 10
+  # 默认激活dev环境（无需手动传参）
+  profiles:
+    active: dev
+
 logging:
   level:
-    scm.erp.sale.plan.mapper: DEBUG  # 打印Mapper接口的SQL执行日志
+    scm.erp.sale.plan.mapper: DEBUG
+
 mybatis:
   mapper-locations:
-    - classpath:mapper/*Mapper.xml  # 扫描 src/main/resources/mapper 下的 XML
+    - classpath:mapper/*Mapper.xml
   type-aliases-package: scm.erp.**.domain
   configuration:
     default-enum-type-handler: scm.erp.core.mybatis.type.EnumValueTypeHandler
     map-underscore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
 pagehelper:
   helper-dialect: mysql
   reasonable: true
   support-methods-arguments: true
   params: count=countSql
 
+# 开发环境配置
 ---
 spring:
   config:
     activate:
       on-profile: dev
   datasource:
-    url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+    url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
     username: root
     password: 666666
 
-
+# 测试环境配置
 ---
 spring:
   config:
     activate:
       on-profile: test
   datasource:
-    url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+    url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
     username: root
     password: 666666
 
