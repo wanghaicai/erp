@@ -1,8 +1,8 @@
 package scm.erp.sale.order.service;
 
 import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.github.pagehelper.PageInfo;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.*;
@@ -10,20 +10,17 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StopWatch;
 import scm.erp.core.domain.BusinessException;
 import scm.erp.core.domain.Pg;
 import scm.erp.sale.order.domain.Order;
 import scm.erp.sale.order.enums.OrderStatus;
 import scm.erp.sale.order.mapper.OrderMapper;
 import com.github.pagehelper.PageHelper;
-import com.github.pagehelper.PageInfo;
+
 
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -33,7 +30,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class OrderService {
-    private final OrderMapper orderMapper;
+    private static OrderMapper orderMapper = null;
 
     public OrderService(OrderMapper mapper) {
         this.orderMapper = mapper;
@@ -356,3 +353,4 @@ public class OrderService {
         return searchVo;
     }
 }
+
