@@ -1,12 +1,14 @@
 package scm.erp.auth.user.controller;
 
+import org.springframework.security.core.GrantedAuthority;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import scm.erp.auth.user.domain.SysUserAdd;
 import scm.erp.auth.user.service.SysUserService;
 import scm.erp.common.response.Result;
-
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 /**
  * 测试权限接口
  */
@@ -34,7 +36,16 @@ public class SysUserController {
     @PreAuthorize("hasRole('ADMIN') and hasAuthority('sys:user:add')")
     @PostMapping("/add")
     public Result<String> addUser(@Valid @RequestBody SysUserAdd add) {
-        sysUserService.addUser(add); // 调用Service层方法
+        // 打印当前认证信息
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        System.out.println("当前用户是否认证通过：" + auth.isAuthenticated()); // 必须为 true
+        System.out.println("当前用户名：" + auth.getName()); // 应为 admin
+        System.out.println("当前权限列表：");
+        for (GrantedAuthority authority : auth.getAuthorities()) {
+            System.out.println("- " + authority.getAuthority()); // 必须包含 ROLE_ADMIN 和 sys:user:add
+        }
+
+        sysUserService.addUser(add);
         return Result.success("新增用户成功");
     }
 }

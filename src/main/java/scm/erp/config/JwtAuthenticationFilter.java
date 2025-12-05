@@ -27,7 +27,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String authHeader = request.getHeader("Authorization");
+        System.out.println("收到的Authorization头：" + authHeader); // 关键日志
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            System.out.println("Token格式错误或缺失");
             filterChain.doFilter(request, response);
             return;
         }

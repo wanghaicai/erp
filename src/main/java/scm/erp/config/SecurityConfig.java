@@ -36,9 +36,8 @@ public class SecurityConfig {
     // 密码加密器
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(12);
+        return new BCryptPasswordEncoder(12); // 强度12，与生成密文时一致
     }
-
     // 认证管理器
     @Bean
     public AuthenticationManager authenticationManager() {

@@ -26,8 +26,11 @@ public class JwtConfig {
      */
     @Bean
     public SecretKey jwtSecretKey() {
-        // 密钥长度必须≥256位（32字节），否则抛异常
-        return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+        byte[] keyBytes = jwtSecret.getBytes(StandardCharsets.UTF_8);
+        if (keyBytes.length < 32) { // 256位 = 32字节
+            throw new IllegalArgumentException("JWT密钥长度必须至少32字节（256位），当前：" + keyBytes.length);
+        }
+        return Keys.hmacShaKeyFor(keyBytes);
     }
 
     /**

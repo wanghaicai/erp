@@ -26,7 +26,7 @@
         WHERE ur.user_id = #{userId}
     </select>
     <!-- 新增用户 -->
-    <insert id="insert" useGeneratedKeys="false">
+    <insert id="insert" parameterType="SysUser" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO sys_user (id, username, password, nickname, status, create_time, update_time)
         VALUES (#{id}, #{username}, #{password}, #{nickname}, #{status}, NOW(), NOW())
     </insert>

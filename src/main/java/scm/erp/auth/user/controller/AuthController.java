@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import scm.erp.auth.user.service.AuthService;
 import scm.erp.common.response.Result;
 import scm.erp.config.JwtAuthenticationFilter;
 
@@ -19,14 +20,12 @@ import java.util.Map;
 public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-
+    private final AuthService authService;
     @PostMapping("/login")
     public Result<Map<String, String>> login(@RequestBody LoginRequest request) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
-        );
+        // 调用Service处理登录，获取Token（Controller只做参数传递）
+        String token = authService.login(request.getUsername(), request.getPassword());
 
-        String token = jwtAuthenticationFilter.generateToken(request.getUsername());
         Map<String, String> result = new HashMap<>();
         result.put("token", token);
         result.put("tokenType", "Bearer");

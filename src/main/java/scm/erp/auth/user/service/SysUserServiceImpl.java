@@ -10,6 +10,7 @@ import scm.erp.auth.user.mapper.SysUserMapper;
 import scm.erp.common.exception.BusinessException;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * 用户服务实现（修正所有错误）
@@ -42,29 +43,31 @@ public class SysUserServiceImpl implements SysUserService {
     /**
      * 新增用户核心逻辑（Service层纯业务逻辑，无Controller注解）
      */
-    @Transactional(rollbackFor = Exception.class) // 事务控制：新增+角色关联原子性
-    @Override // 实现SysUserService接口的addUser方法
+    @Transactional(rollbackFor = Exception.class)
+    @Override
     public void addUser(SysUserAdd add) {
-        // 1. 校验用户名是否重复
+        // 1. 校验用户名是否重复（保持不变）
         int count = sysUserMapper.countByUsername(add.getUsername());
         if (count > 0) {
             throw new BusinessException("用户名已存在：" + add.getUsername());
         }
 
-        // 2. 构建用户对象，密码加密
+        // 2. 构建用户对象，补充 id 生成 + 密码加密（核心修改）
         SysUser sysUser = new SysUser();
+        // 生成唯一 id（推荐 UUID 或雪花算法，此处用 UUID 示例）
+        sysUser.setId(UUID.randomUUID().toString().replace("-", ""));
         sysUser.setUsername(add.getUsername());
-        sysUser.setPassword(passwordEncoder.encode(add.getPassword())); // 密码加密
+        sysUser.setPassword(passwordEncoder.encode(add.getPassword())); // 密码加密（保持不变）
         sysUser.setNickname(add.getNickname());
-        sysUser.setStatus(add.getStatus() == null ? 1 : add.getStatus()); // 默认启用
+        sysUser.setStatus(add.getStatus() == null ? 1 : add.getStatus()); // 默认启用（保持不变）
 
-        // 3. 插入用户
+        // 3. 插入用户（保持不变）
         int insertCount = sysUserMapper.insert(sysUser);
         if (insertCount <= 0) {
             throw new BusinessException("新增用户失败");
         }
 
-        // 4. 可选：分配角色（若SysUserAdd包含roleIds）
+        // 4. 分配角色（保持不变，若有角色ID则关联）
         if (add.getRoleIds() != null && !add.getRoleIds().isEmpty()) {
             sysUserMapper.insertUserRoleRelations(sysUser.getId(), add.getRoleIds());
         }
