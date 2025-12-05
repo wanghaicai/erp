@@ -1,4 +1,4 @@
-package scm.erp.auth.user.controller;
+package scm.erp.controller;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
