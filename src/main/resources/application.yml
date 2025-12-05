@@ -21,7 +21,9 @@ spring:
   # 默认激活dev环境（无需手动传参）
   profiles:
     active: dev
-
+  # 时区配置
+  jackson:
+    time-zone: Asia/Shanghai
 logging:
   level:
     scm.erp.sale.plan.mapper: DEBUG
@@ -41,6 +43,10 @@ pagehelper:
   support-methods-arguments: true
   params: count=countSql
 
+# JWT 配置
+jwt:
+  secret: scm-erp-secret-key-32bytes-12345678901234567890 # 32字节密钥
+  expire: 120 # 过期时间（分钟）
 # 开发环境配置
 ---
 spring:

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="scm.erp.auth.user.mapper.SysPermissionMapper">
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="scm.erp.auth.user.domain.SysPermission">
+        <id column="id" property="id"/>
+        <result column="perm_name" property="permName"/>
+        <result column="perm_code" property="permCode"/>
+        <result column="url" property="url"/>
+        <result column="method" property="method"/>
+    </resultMap>
+
+    <!-- 1. 根据权限ID查询权限信息 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT id, perm_name, perm_code, url, method
+        FROM sys_permission
+        WHERE id = #{id}
+    </select>
+
+    <!-- 2. 根据权限编码查询权限 -->
+    <select id="selectByPermCode" resultMap="BaseResultMap">
+        SELECT id, perm_name, perm_code, url, method
+        FROM sys_permission
+        WHERE perm_code = #{permCode}
+    </select>
+
+    <!-- 3. 分页查询权限列表（支持模糊查询） -->
+    <select id="selectList" resultMap="BaseResultMap">
+        SELECT id, perm_name, perm_code, url, method
+        FROM sys_permission
+        <where>
+            <if test="permName != null and permName != ''">
+                AND perm_name LIKE CONCAT('%', #{permName}, '%')
+            </if>
+            <if test="permCode != null and permCode != ''">
+                AND perm_code LIKE CONCAT('%', #{permCode}, '%')
+            </if>
+            <if test="url != null and url != ''">
+                AND url LIKE CONCAT('%', #{url}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!-- 4. 新增权限 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_permission (perm_name, perm_code, url, method)
+        VALUES (#{permName}, #{permCode}, #{url}, #{method})
+    </insert>
+
+    <!-- 5. 修改权限 -->
+    <update id="updateById">
+        UPDATE sys_permission
+        <set>
+            <if test="permName != null">perm_name = #{permName},</if>
+            <if test="permCode != null">perm_code = #{permCode},</if>
+            <if test="url != null">url = #{url},</if>
+            <if test="method != null">method = #{method},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 6. 删除权限 -->
+    <delete id="deleteById">
+        DELETE FROM sys_permission WHERE id = #{id}
+    </delete>
+
+    <!-- 7. 批量删除权限 -->
+    <delete id="deleteBatchIds">
+        DELETE FROM sys_permission WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 8. 根据角色ID查询权限列表 -->
+    <select id="selectPermsByRoleId" resultMap="BaseResultMap">
+        SELECT p.id, p.perm_name, p.perm_code, p.url, p.method
+        FROM sys_permission p
+                 JOIN sys_role_permission rp ON p.id = rp.perm_id
+        WHERE rp.role_id = #{roleId}
+    </select>
+
+    <!-- 9. 根据用户ID查询权限列表（通过用户-角色-权限关联） -->
+    <select id="selectPermsByUserId" resultMap="BaseResultMap">
+        SELECT DISTINCT p.id, p.perm_name, p.perm_code, p.url, p.method
+        FROM sys_permission p
+                 JOIN sys_role_permission rp ON p.id = rp.perm_id
+                 JOIN sys_user_role ur ON rp.role_id = ur.role_id
+        WHERE ur.user_id = #{userId}
+    </select>
+</mapper>

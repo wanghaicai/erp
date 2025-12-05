@@ -18,11 +18,6 @@ import java.util.*;
         method = "update",
         args = {MappedStatement.class, Object.class})})
 public class FieldsFillInterceptor implements Interceptor {
-//    private static final String DELETE_FLAG_FIELD_NAME = "delete_flag";
-//    private static final String CREATE_USER_FIELD_NAME = "createUser";
-//    private static final String CREATE_TIME_FIELD_NAME = "createTIME";
-//    private static final String UPDATE_USER_FIELD_NAME = "updateUser";
-//    private static final String UPDATE_TIME_FIELD_NAME = "updateTime";
 
     private Field[] getAllFields(Object object) {
         Class<?> clazz = object.getClass();
