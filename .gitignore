@@ -31,3 +31,26 @@ build/
 
 ### VS Code ###
 .vscode/
+# Java/Maven相关（核心：排除打包产物）
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+# 日志文件
+logs/
+*.log
+*.gz
+
+# 依赖包/缓存
+node_modules/
+*.zip
+*.tar
+*.rar
+*.7z
+
+# 系统文件
+.DS_Store
+*.swp
+*.tmp
