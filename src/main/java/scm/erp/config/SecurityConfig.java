@@ -62,6 +62,17 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", config);
         return source;
     }
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(csrf -> csrf.disable()) // 禁用 CSRF（新版写法）
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/erp_webhook").permitAll() // 放行 webhook
+                        .anyRequest().authenticated()
+                );
+
+        return http.build();
+    }
 
     // 安全过滤链
     @Bean
