@@ -18,6 +18,11 @@ spring:
       idle-timeout: 600000
       max-lifetime: 1800000
       maximum-pool-size: 10
+      logging:
+        level:
+          root: DEBUG
+        file:
+          name: /root/erp/logs/spring.log
   # 默认激活dev环境（无需手动传参）
   profiles:
     active: dev
