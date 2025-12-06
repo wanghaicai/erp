@@ -23,6 +23,8 @@ spring:
           root: DEBUG
         file:
           name: /root/erp/logs/spring.log
+  webhook:
+    secret: 8k9S7@2p8Q9x7R6t#5y8B7n9M8b3V7z
   # 默认激活dev环境（无需手动传参）
   profiles:
     active: dev
