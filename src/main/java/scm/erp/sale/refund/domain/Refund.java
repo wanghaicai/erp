@@ -8,7 +8,7 @@ import lombok.Getter;
 import scm.erp.core.domain.CommonFields;
 import scm.erp.core.domain.IConvert;
 import scm.erp.core.mybatis.interceptor.annotation.UUID;
-import scm.erp.sale.contract.enums.OrderStatus;
+import scm.erp.sale.order.enums.OrderStatus;
 import scm.erp.sale.refund.enums.RefundStatus;
 
 import java.math.BigDecimal;
@@ -132,6 +132,5 @@ public class Refund {
         @NotEmpty(message = "订单ID列表不能为空")
         private List<String> ids;
 
-        // 移除冗余的getRefundStatus方法，通过Lombok @Data自动生成getter，且字段初始化保证非空
     }
 }

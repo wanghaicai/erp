@@ -14,7 +14,7 @@ import scm.erp.core.domain.BusinessException;
 import scm.erp.core.domain.Pg;
 import scm.erp.core.domain.Ret;
 import scm.erp.sale.order.domain.Order;
-import scm.erp.sale.contract.enums.OrderStatus;
+import scm.erp.sale.order.enums.OrderStatus;
 import scm.erp.sale.order.service.OrderService;
 
 import java.io.*;

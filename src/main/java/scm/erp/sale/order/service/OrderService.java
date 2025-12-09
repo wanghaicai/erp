@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import scm.erp.core.domain.BusinessException;
 import scm.erp.core.domain.Pg;
 import scm.erp.sale.order.domain.Order;
-import scm.erp.sale.contract.enums.OrderStatus;
+import scm.erp.sale.order.enums.OrderStatus;
 import scm.erp.sale.order.mapper.OrderMapper;
 import com.github.pagehelper.PageHelper;
 
@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class OrderService {
-    private static OrderMapper orderMapper = null;
+    private static OrderMapper orderMapper;
 
     public OrderService(OrderMapper mapper) {
         this.orderMapper = mapper;

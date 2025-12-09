@@ -108,7 +108,7 @@
     </delete>
     <!--    批量物理删除-->
     <delete id="deleteByIds" parameterType="java.util.List">
-        DELETE FROM t_order WHERE id IN
+        DELETE FROM sales_order WHERE id IN
         <foreach collection="list" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>
@@ -210,10 +210,10 @@
                 and car_number like concat('%', #{carNumber}, '%')
             </if>
             <if test="orderStatus!=null">
-                order_status = #{orderStatus}
+                and order_status = #{orderStatus}
             </if>
             <if test="refundStatus!=null">
-                refund_status = #{refundStatus}
+                and refund_status = #{refundStatus}
             </if>
             <if test="site!=null">
                 and site = #{site}

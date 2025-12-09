@@ -1,5 +1,227 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="scm.erp.sale.contract.mapper.ContractMapper">
+    <insert id="insert"
+            parameterType="scm.erp.sale.contract.domain.Contract$Entity">
+        insert into sales_contract(id,
+                                contract_code,
+                                department,
+                                operator,
+                                customer_code,
+                                customer_name,
+                                date_signing,
+                                delivery_date,
+                                end_time,
+                                deliverytype,
+                                pay_type,
+                                contract_status,
+                                tax_rate,
+                                freight_name,
+                                freight_code,
+                                freight_number,
+                                cargo_amount,
+                                remark,
+                                image,
+                                start_time,
+                                create_time,
+                                create_user,
+                                update_time,
+                                update_user,
+                                delete_flag)
+        values (#{id},
+                #{contractCode},
+                #{department},
+                #{operator},
+                #{customerCode},
+                #{customerName},
+                #{dateSigning},
+                #{deliveryDate},
+                #{endTime},
+                #{deliveryType},
+                #{payType},
+                #{contractStatus},
+                #{taxRate},
+                #{freightName},
+                #{freightCode},
+                #{freightNumber},
+                #{cargoAmount},
+                #{remark},
+                #{image},
+                #{startTime},
+                #{createTime},
+                #{createUser},
+                #{updateTime},
+                #{updateUser},
+                #{deleteFlag});
+    </insert>
+    <!--    修改-->
+    <update id="update" parameterType="scm.erp.sale.contract.domain.Contract$Entity">
+        UPDATE sales_contract
+        <set>
+            <!-- 可修改字段（排除修改条件字段，根据业务需求扩展） -->
+            contract_code = #{contractCode},
+            department = #{department},
+            operator = #{operator},
+            customer_code = #{customerCode},
+            date_signing = #{dateSigning},
+            contract_status = #{contractStatus},
+            remark = #{remark},
+            image = #{image},
+            create_time = #{createTime},
+            create_user = #{createUser},
+            update_time = #{updateTime},  <!-- 必改：最后更新时间 -->
+            update_user = #{updateUser},  <!-- 必改：最后更新人 -->
+            delete_flag = #{deleteFlag}
+        </set>
+        <!-- 修改条件：核心过滤逻辑 -->
+        WHERE delete_flag = 0  <!-- 仅修改未删除的数据 -->
+        <!-- 1. 开始时间（精确匹配，如需范围可改为 >=） -->
+        <if test="startTime != null">
+            AND start_time = #{startTime}
+        </if>
+        <!-- 2. 结束时间（精确匹配，如需范围可改为 <=） -->
+        <if test="endTime != null">
+            AND end_time = #{endTime}
+        </if>
+        <!-- 3. 客户名称（精确匹配，如需模糊改为 LIKE CONCAT('%',#{customerName},'%')） -->
+        <if test="customerName != null and customerName != ''">
+            AND customer_name = #{customerName}
+        </if>
+        <!-- 4. 货物名称（精确匹配） -->
+        <if test="freightName != null and freightName != ''">
+            AND freight_name = #{freightName}
+        </if>
+        <!-- 5. 交货日期（精确匹配） -->
+        <if test="deliveryDate != null">
+            AND delivery_date = #{deliveryDate}
+        </if>
+        <!-- 6. 交货方式（枚举值匹配） -->
+        <if test="deliveryType != null">
+            AND deliverytype = #{deliveryType}
+        </if>
+        <!-- 7. 支付方式（枚举值匹配） -->
+        <if test="payType != null">
+            AND pay_type = #{payType}
+        </if>
+        <!-- 8. 税率（数值精确匹配） -->
+        <if test="taxRate != null">
+            AND tax_rate = #{taxRate}
+        </if>
+        <!-- 9. 货物编码（精确匹配） -->
+        <if test="freightCode != null and freightCode != ''">
+            AND freight_code = #{freightCode}
+        </if>
+        <!-- 10. 货物数量（数值精确匹配） -->
+        <if test="freightNumber != null">
+            AND freight_number = #{freightNumber}
+        </if>
+        <!-- 11. 合同金额（数值精确匹配） -->
+        <if test="cargoAmount != null">
+            AND cargo_amount = #{cargoAmount}
+        </if>
+    </update>
+    <!--    批量逻辑删除-->
+    <update id="removeByIds">
+        update sales_contract
+        set delete_flag = 1
+        where id in (
+        <foreach collection="list" item="item" separator=",">
+            #{item}
+        </foreach>
+        )
+    </update>
+    <!--    物理删除-->
+    <delete id="delete" parameterType="string">
+        delete
+        from sales_contract
+        where id = #{id}
+    </delete>
+    <select id="selectById" resultType="scm.erp.sale.contract.domain.Contract$Entity"
+            parameterType="string">
+        select *
+        from sales_contract
+        where id = #{id}
+    </select>
+    <!--    批量物理删除-->
+    <delete id="deleteByIds" parameterType="java.util.List">
+        DELETE FROM sales_contract WHERE id IN
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <select id="searchByCondition" resultType="scm.erp.sale.contract.domain.Contract$Entity">
+        select *
+        from sales_contract
+        <where>
+            <if test="id!=null and id!=''">
+                and id = #{id}
+            </if>
+            <if test="contractCode!=null and contractCode!=''">
+                and contract_code = #{contractCode}
+            </if>
+            <if test="customerName!=null and customerName!=''">
+                and customer_name like concat('%', #{customerName}, '%')
+            </if>
+            <if test="freightName != null and freightName!= ''">
+                and freight_name like concat('%', #{freightName}, '%')
+            </if>
+            <if test="contractStatus!=null">
+                and contract_status = #{contractStatus}
+            </if>
+            <if test="payType!=null">
+                and pay_type = #{payType}
+            </if>
+            <if test="deliveryType!=null">
+                and delivery_type = #{deliveryType}
+            </if>
+            <if test="deleteFlag!=null">
+                and delete_flag = #{deleteFlag}
+            </if>
+            <!-- 1. 时间范围：开始时间 -->
+            <if test="startTime != null">
+                AND start_time &gt;= #{startTime}
+            </if>
+            <!-- 2. 时间范围：结束时间 -->
+            <if test="endTime != null">
+                AND end_time &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+    <!-- 批量更新合同状态 -->
+    <update id="batchUpdateContractStatus" parameterType="scm.erp.sale.contract.domain.Contract">
+        UPDATE sales_contract
+        <set>
+            <!-- 动态更新合同状态：仅传值时更新 -->
+            <if test="contractStatus != null">
+                contract_status = #{contractStatus},
+            </if>
+            <!-- 动态更新支付方式：仅传值时更新 -->
+            <if test="payType != null">
+                pay_type = #{payType},
+            </if>
+            <!-- 动态更新交货方式：仅传值时更新 -->
+            <if test="deliveryType != null">
+                deliverytype = #{deliveryType},
+            </if>
+            <!-- 强制更新操作人&操作时间（审计字段） -->
+            update_user = #{updateUser},
+            update_time = NOW()
+        </set>
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND delete_flag = 0  <!-- 仅更新未逻辑删除的数据 -->
+    </update>
 
+    <!-- 校验ID有效性 -->
+    <select id="countValidContractByIds" parameterType="list" resultType="int">
+        SELECT COUNT(1) FROM sales_contract
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND delete_flag = 0
+    </select>
 </mapper>
