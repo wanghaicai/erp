@@ -1,7 +1,5 @@
 package scm.erp.sale.order.domain;
 
-import com.alibaba.excel.annotation.ExcelIgnore;
-import com.alibaba.excel.annotation.ExcelProperty;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -13,11 +11,10 @@ import scm.erp.sale.order.enums.OrderStatus;
 import scm.erp.sale.refund.enums.RefundStatus;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
-@Data
+
 public class Order {
     @Data
     public static class Entity

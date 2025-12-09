@@ -1,7 +1,4 @@
 package scm.erp.sale.order.controller;
-import com.alibaba.excel.EasyExcel;
-import com.github.pagehelper.IPage;
-import com.github.pagehelper.Page;
 import com.github.pagehelper.PageInfo;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -17,13 +14,10 @@ import scm.erp.core.domain.BusinessException;
 import scm.erp.core.domain.Pg;
 import scm.erp.core.domain.Ret;
 import scm.erp.sale.order.domain.Order;
-import scm.erp.sale.order.enums.OrderStatus;
+import scm.erp.sale.contract.enums.OrderStatus;
 import scm.erp.sale.order.service.OrderService;
 
 import java.io.*;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Collections;
 @Slf4j
 @RestController

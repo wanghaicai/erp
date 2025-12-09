@@ -5,7 +5,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Import;
 
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = "scm.erp")
 @MapperScan("scm.erp.**.mapper")
 @Import(org.springframework.web.servlet.config.annotation.WebMvcConfigurationSupport.class)
 public class ErpApplication {

@@ -1,12 +1,10 @@
 package scm.erp.sale.order.mapper;
 
-import com.github.pagehelper.IPage;
 import org.apache.ibatis.annotations.Mapper;
 import org.mybatis.spring.annotation.MapperScan;
-import org.springframework.data.domain.Page;
 import org.springframework.data.repository.query.Param;
 import scm.erp.sale.order.domain.Order;
-import scm.erp.sale.order.enums.OrderStatus;
+import scm.erp.sale.contract.enums.OrderStatus;
 
 import java.util.List;
 
@@ -51,7 +49,13 @@ public interface OrderMapper {
      * @return
      */
     Order.Entity selectById(String id);
-
+    /**
+     * 通过id查询
+     *
+     * @param id
+     * @return
+     */
+    Order.Entity selectId(String id);
     /**
      * 移除
      *

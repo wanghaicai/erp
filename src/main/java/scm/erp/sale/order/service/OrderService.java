@@ -1,7 +1,5 @@
 package scm.erp.sale.order.service;
 
-import com.alibaba.excel.EasyExcel;
-import com.alibaba.excel.annotation.ExcelProperty;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -13,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import scm.erp.core.domain.BusinessException;
 import scm.erp.core.domain.Pg;
 import scm.erp.sale.order.domain.Order;
-import scm.erp.sale.order.enums.OrderStatus;
+import scm.erp.sale.contract.enums.OrderStatus;
 import scm.erp.sale.order.mapper.OrderMapper;
 import com.github.pagehelper.PageHelper;
 
@@ -337,7 +335,7 @@ public class OrderService {
         if (searchVo.getOrderStatus() != null) {
             List<OrderStatus> validStatusList = List.of(
                     OrderStatus.DEFAULT,
-                    OrderStatus.SIGN,
+                    OrderStatus.RECEPTION,
                     OrderStatus.ENTRANCE,
                     OrderStatus.TARE,
                     OrderStatus.SHIPPING,

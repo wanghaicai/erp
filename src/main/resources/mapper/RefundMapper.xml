@@ -1,5 +1,137 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="scm.erp.sale.refund.mapper.RefundMapper">
+    <insert id="batchInsertRefund">
+        insert into sales_refund(
+        id,
+        refund_code,
+        order_code,
+        plan_code,
+        site,
+        customer_name,
+        number,
+        amount,
+        car_number,
+        trailer_number,
+        driver_name,
+        phone,
+        freight_name,
+        freight_code,
+        freight_price,
+        order_status,
+        refund_status,
+        create_time,
+        create_user,
+        update_time,
+        update_user,
+        delete_flag
+        )
+        <!-- 批量拼接：每条退款单对应一个子查询 -->
+        <foreach collection="list" item="item" separator="union all">
+            SELECT
+            #{item.id},          -- 退款单ID（手动传）
+            #{item.refundCode},  -- 退款单号（手动传）
+            t.order_code,        -- 从订单表查
+            t.plan_code,         -- 从订单表查
+            t.site,              -- 从订单表查
+            t.customer_name,     -- 从订单表查
+            t.number,            -- 从订单表查
+            t.amount,            -- 从订单表查
+            t.car_number,        -- 从订单表查
+            t.trailer_number,    -- 从订单表查
+            t.driver_name,       -- 从订单表查
+            t.phone,             -- 从订单表查
+            t.freight_name,      -- 从订单表查
+            t.freight_code,      -- 从订单表查
+            t.freight_price,     -- 从订单表查
+            t.order_status,      -- 从订单表查
+            #{item.refundStatus},-- 退款状态（手动传）
+            #{item.createTime},  -- 创建时间（手动传）
+            #{item.createUser},  -- 创建人（手动传）
+            #{item.updateTime},  -- 更新时间（手动传）
+            #{item.updateUser},  -- 更新人（手动传）
+            #{item.deleteFlag}   -- 删除标识（手动传）
+            FROM sales_order t
+            WHERE EXISTS (SELECT 1 FROM sales_order t WHERE t.id = #{item.orderId})-- 通过订单ID关联查询
+        </foreach>
+    </insert>
+    <select id="selectId"
+            resultType="scm.erp.sale.order.domain.Order$Entity"
+            parameterType="string">
+        select order_code
+             , plan_code
+             , site
+             , customer_name
+             , number
+             , amount
+             , car_number
+             , trailer_number
+             , driver_name
+             , phone
+             , freight_name
+             , freight_code
+             , freight_price
+             , order_status
+        from sales_order
+        where id = #{id}
+    </select>
+    <select id="searchByCondition" resultType="scm.erp.sale.refund.domain.Refund$Entity">
+        select *
+        from sales_order
+        <where>
+            <if test="id!=null and id!=''">
+                and id = #{id}
+            </if>
+            <if test="refundCode!=null and refundCode!=''">
+                and refund_code = #{refundCode}
+            </if>
+            <if test="orderCode!=null and orderCode!=''">
+                and order_code = #{orderCode}
+            </if>
+            <if test="planCode!=null and planCode!=''">
+                and plan_code = #{planCode}
+            </if>
+            <if test="customerName!=null and customerName!=''">
+                and customer_name like concat('%', #{customerName}, '%')
+            </if>
+            <if test="freightName != null and freightName!= ''">
+                and freight_name like concat('%', #{freightName}, '%')
+            </if>
+            <if test="carNumber!=null and carNumber!=''">
+                and car_number like concat('%', #{carNumber}, '%')
+            </if>
+            <if test="orderStatus!=null">
+                order_status = #{orderStatus}
+            </if>
+            <if test="refundStatus!=null">
+                refund_status = #{refundStatus}
+            </if>
+            <if test="site!=null">
+                and site = #{site}
+            </if>
+            <if test="deleteFlag!=null">
+                and delete_flag = #{deleteFlag}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+    <!--    通过id查询-->
+    <select id="selectById"
+            resultType="scm.erp.sale.refund.domain.Refund$Entity"
+            parameterType="string">
+        select *
+        from sales_refund
+        where id = #{id}
+    </select>
 
+
+    <!-- XML 映射文件：批量更新签到状态 -->
+    <update id="updateRefundStatus">
+        UPDATE sales_refund
+        SET refundStatus = #{refundStatusValue}, update_time = NOW()
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
 </mapper>

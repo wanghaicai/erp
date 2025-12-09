@@ -2,13 +2,9 @@ package scm.erp.sale.plan.domain;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import org.apache.commons.collections4.CollectionUtils;
-import org.springframework.transaction.annotation.Transactional;
 import scm.erp.core.domain.CommonFields;
 import scm.erp.core.domain.IConvert;
 import scm.erp.core.mybatis.interceptor.annotation.UUID;
-import scm.erp.sale.order.domain.Order;
-import scm.erp.sale.order.enums.OrderStatus;
 import scm.erp.sale.plan.enums.PlanStatus;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

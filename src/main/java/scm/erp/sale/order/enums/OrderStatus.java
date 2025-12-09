@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 public enum OrderStatus {
     // 枚举常量（保持不变）
     DEFAULT(0, "默认"),
-    SIGN(1, "签到"),
+    RECEPTION(1, "签到"),
     ENTRANCE(2, "入场"),
     TARE(3, "称皮"),
     SHIPPING(4, "装货"),
