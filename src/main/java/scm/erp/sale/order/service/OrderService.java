@@ -98,12 +98,12 @@ public class OrderService {
     }
 
     /**
-     * 逻辑删除
+     * 删除
      */
     @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
     public void delete(String id) {
         int deleteNum = this.orderMapper.delete(id);  // 仅保留一次
-        log.info("逻辑删除订单结果:{}", deleteNum);
+        log.info("删除订单结果:{}", deleteNum);
     }
 
     /**
@@ -112,7 +112,7 @@ public class OrderService {
      * @param ids 订单ID列表（非空，且需为数据库中存在的有效ID）
      * @throws IllegalArgumentException 当ID列表为空或无效时抛出
      */
-    @Transactional(rollbackFor = Exception.class) // 省略默认的propagation=REQUIRED
+    @Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<String> ids) {
         // 1. 前置校验：防止空列表或null，避免无效SQL执行
         if (CollectionUtils.isEmpty(ids)) {
@@ -128,8 +128,6 @@ public class OrderService {
             log.info("批量删除订单成功，删除数量：{}，删除的ID列表：{}", deleteCount, ids);
         } else {
             log.warn("批量删除订单无数据变更：未找到对应ID的订单，传入的ID列表：{}", ids);
-            // 可选：如果“无数据删除”属于异常场景（如前端传了无效ID），可抛异常让Controller感知
-            // throw new BusinessException("未找到待删除的订单记录");
         }
     }
 
@@ -222,7 +220,7 @@ public class OrderService {
 
             // 设置列标题
             Row headerRow = sheet.createRow(0);
-            String[] headers = {"订单编号", "客户名称", "车牌号","挂牌号","货物名称","单价","销售金额","数量", "订单状态", "退款状态", "站点", "操作人","创建时间"};
+            String[] headers = {"订单编号", "客户名称", "车牌号", "挂牌号", "货物名称", "单价", "销售金额", "数量", "订单状态", "退款状态", "站点", "操作人", "创建时间"};
             for (int i = 0; i < headers.length; i++) {
                 headerRow.createCell(i).setCellValue(headers[i]);
             }
@@ -280,29 +278,6 @@ public class OrderService {
         } catch (IOException e) {
             log.error("订单导出到 Excel 失败", e);
             throw new BusinessException("订单导出失败，请联系管理员");
-        }
-    }
-
-    // 查询订单
-    private PageInfo<Order.Entity> queryOrders(Order.SearchVo searchVo, int pageNum, int pageSize) {
-        try {
-            // 开始分页查询
-            PageHelper.startPage(pageNum, pageSize);
-            return new PageInfo<>(orderMapper.searchByCondition(searchVo));
-        } catch (BusinessException e) {
-            log.warn("订单查询业务异常：{}，查询条件={}", e.getMessage(), searchVo);
-            throw e;
-        } catch (Exception e) {
-            logErrorAndThrow("订单分页查询系统异常", e, searchVo);
-        }
-        return null;
-    }
-
-    // 校验分页参数
-    private void validatePg(Pg<Order.Entity, Order.SearchVo> pg) {
-        if (pg == null) {
-            log.warn("订单分页查询：分页参数pg不能为空");
-            throw new BusinessException("查询参数异常，请刷新重试");
         }
     }
 

@@ -26,6 +26,7 @@ public interface ContractMapper {
      * @return
      */
     int update(Contract.Vo vo);
+
     /**
      * 通过id查询
      *
@@ -33,6 +34,7 @@ public interface ContractMapper {
      * @return
      */
     Contract.Entity selectById(String id);
+
     /**
      * 批量移除
      *
@@ -51,6 +53,7 @@ public interface ContractMapper {
 
     /**
      * 分页查询
+     *
      * @param searchVo
      * @return
      */

@@ -5,11 +5,13 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import scm.erp.sale.contract.domain.Contract;
 import scm.erp.sale.contract.enums.ContractEnums;
 import scm.erp.sale.contract.mapper.ContractMapper;
 
-import java.util.Arrays;
+import java.io.IOException;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -18,66 +20,106 @@ import java.util.UUID;
 
 public class ContractService {
     private static ContractMapper contractMapper;
-    public ContractService(ContractMapper contractMapper) {this.contractMapper = contractMapper;}
+
+    public ContractService(ContractMapper contractMapper) {
+        this.contractMapper = contractMapper;
+    }
 
     /**
      * 新增
+     *
      * @param vo
      * @return
      */
-    public String insert(Contract.Vo vo){
+    public String insert(Contract.Vo vo) {
         String id = UUID.randomUUID().toString().replace("-", "");
         vo.setId(id);
+        // ========== 处理附件 ==========
+        handleAttachment(vo);
         log.info("准备新增合同...");
         int ret = contractMapper.insert(vo);
-        log.info("新增合同结束：{}",ret);
+        log.info("新增合同结束：{}", ret);
         return vo.getId();
     }
 
     /**
      * 更新
+     *
      * @param vo
      * @return
      */
-    public Boolean update(Contract.Vo vo){
-       log.info("准备更新...");
-       int updateNum = contractMapper.update(vo);
-       log.info("更新结果：{}",updateNum);
-       return updateNum == 1;
+    public Boolean update(Contract.Vo vo) {
+        log.info("准备更新...");
+        // ========== 处理附件 ==========
+        handleAttachment(vo);
+        int updateNum = contractMapper.update(vo);
+        log.info("更新结果：{}", updateNum);
+        return updateNum == 1;
+    }
+
+    /**
+     * 统一处理附件：将MultipartFile转为byte[]，并填充附件元信息
+     */
+    private void handleAttachment(Contract.Vo vo) {
+        MultipartFile file = vo.getFile();
+        if (file == null || file.isEmpty()) {
+            log.info("无附件需要上传，跳过文件处理");
+            return;
+        }
+
+        try {
+            // 1. 文件转二进制数组（存储到BLOB）
+            byte[] fileBytes = file.getBytes();
+            vo.setImage(fileBytes);
+
+            // 2. 填充附件元信息
+            vo.setFileName(file.getOriginalFilename());  // 原始文件名
+            vo.setFileType(file.getContentType());        // 文件类型（如application/pdf）
+            vo.setFileSize(file.getSize());               // 文件大小（字节）
+
+            log.info("附件处理完成：文件名={}，大小={}字节，类型={}",
+                    vo.getFileName(), vo.getFileSize(), vo.getFileType());
+        } catch (IOException e) {
+            log.error("附件处理失败", e);
+            throw new RuntimeException("附件上传失败：" + e.getMessage());
+        }
     }
 
     /**
      * 批量物理删除
+     *
      * @param ids
      */
     @Transactional(rollbackFor = Exception.class)
-    public void deleteByIds(List<String> ids){
-        if(CollectionUtils.isEmpty(ids)){
+    public void deleteByIds(List<String> ids) {
+        if (CollectionUtils.isEmpty(ids)) {
             log.warn("批量删除失败，ID列表为空");
             throw new IllegalArgumentException("删除的ID列表不能为空");
         }
         int deleteCount = contractMapper.deleteByIds(ids);
-        if(deleteCount > 0){
-            log.info("批量删除成功，删除数量：{}",deleteCount,ids);
-        }else {
-            log.warn("批量删除无数据变更，未找到对应ID订单，传入的ID列表:{}",ids);
+        if (deleteCount > 0) {
+            log.info("批量删除成功，删除数量：{}", deleteCount, ids);
+        } else {
+            log.warn("批量删除无数据变更，未找到对应ID订单，传入的ID列表:{}", ids);
         }
     }
 
     /**
      * 批量逻辑删除
+     *
      * @param ids
      */
-    @Transactional(rollbackFor = Exception.class,propagation = Propagation.REQUIRED)
-    public void batchRemove(List<String> ids){
+    @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
+    public void batchRemove(List<String> ids) {
         int idList = this.contractMapper.removeByIds(ids);
-        if(idList > 0){
-            log.info("删除结果：{}",idList);
+        if (idList > 0) {
+            log.info("删除结果：{}", idList);
         }
     }
 
     /**
      * 批量更新合同状态
+     *
      * @param param 批量更新参数
      * @return 实际更新条数
      */

@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import scm.erp.sale.contract.domain.Contract;
 import scm.erp.sale.contract.service.ContractService;
 
@@ -32,19 +33,26 @@ public class ContractController {
     @Resource
     private ContractService contractService;
 
+
     /**
-     * 新增合同
-     * @param vo 合同新增参数
+     * 新增合同（支持附件上传）
+     *
+     * @param vo   合同基本信息（表单参数）
+     * @param file 附件文件（可选）
      * @return 合同ID
      */
-    @PostMapping("/insert")
-    @ApiOperation(value = "新增合同", notes = "新增合同信息，返回生成的合同ID")
+    @PostMapping(value = "/insert", consumes = "multipart/form-data")
+    @ApiOperation(value = "新增合同（含附件）", notes = "新增合同信息，支持上传附件（PDF/图片等）")
     public ResponseEntity<String> insert(
-            @ApiParam(name = "vo", value = "合同新增参数", required = true)
-            @Valid @RequestBody Contract.Vo vo) {
+            @ApiParam(name = "vo", value = "合同基本信息", required = true)
+            @Valid @RequestPart("vo") Contract.Vo vo,  // 表单JSON参数
+            @ApiParam(name = "file", value = "附件文件（可选）", required = false)
+            @RequestPart(value = "file", required = false) MultipartFile file) {
         try {
+            // 将文件传入VO
+            vo.setFile(file);
             String contractId = contractService.insert(vo);
-            log.info("新增合同成功，合同ID：{}", contractId);
+            log.info("新增合同（含附件）成功，合同ID：{}", contractId);
             return new ResponseEntity<>(contractId, HttpStatus.CREATED);
         } catch (Exception e) {
             log.error("新增合同失败", e);
@@ -53,21 +61,26 @@ public class ContractController {
     }
 
     /**
-     * 更新合同
-     * @param vo 合同更新参数
-     * @return 更新结果（true=成功，false=无数据更新）
+     * 更新合同（支持附件更新）
+     *
+     * @param vo   合同基本信息
+     * @param file 新附件（可选，不传则不更新附件）
+     * @return 更新结果
      */
-    @PutMapping("/update")
-    @ApiOperation(value = "更新合同", notes = "根据合同ID更新合同信息，返回是否更新成功")
+    @PutMapping(value = "/update", consumes = "multipart/form-data")
+    @ApiOperation(value = "更新合同（含附件）", notes = "更新合同信息，支持替换附件")
     public ResponseEntity<Boolean> update(
-            @ApiParam(name = "vo", value = "合同更新参数（需包含ID）", required = true)
-            @Valid @RequestBody Contract.Vo vo) {
+            @ApiParam(name = "vo", value = "合同基本信息（含ID）", required = true)
+            @Valid @RequestPart("vo") Contract.Vo vo,
+            @ApiParam(name = "file", value = "新附件（可选）", required = false)
+            @RequestPart(value = "file", required = false) MultipartFile file) {
         try {
+            vo.setFile(file);
             Boolean result = contractService.update(vo);
             if (result) {
-                log.info("更新合同成功，合同ID：{}", vo.getId());
+                log.info("更新合同（含附件）成功，合同ID：{}", vo.getId());
             } else {
-                log.warn("更新合同无数据变更，合同ID：{}", vo.getId());
+                log.warn("更新合同（含附件）无数据变更，合同ID：{}", vo.getId());
             }
             return ResponseEntity.ok(result);
         } catch (Exception e) {
@@ -78,6 +91,7 @@ public class ContractController {
 
     /**
      * 批量物理删除合同
+     *
      * @param ids 合同ID列表
      * @return 无返回值（成功=204 No Content）
      */
@@ -102,6 +116,7 @@ public class ContractController {
 
     /**
      * 批量逻辑删除合同
+     *
      * @param ids 合同ID列表
      * @return 无返回值（成功=204 No Content）
      */
@@ -123,6 +138,7 @@ public class ContractController {
 
     /**
      * 批量更新合同状态
+     *
      * @param param 批量更新参数（包含ID列表、待更新状态、操作人）
      * @return 实际更新的合同数量
      */
@@ -144,14 +160,4 @@ public class ContractController {
         }
     }
 
-    // ========== 全局异常处理
-//    @ExceptionHandler(IllegalArgumentException.class)
-//    public ResponseEntity<String> handleIllegalArgument(IllegalArgumentException e) {
-//        return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-//    }
-//
-//    @ExceptionHandler(RuntimeException.class)
-//    public ResponseEntity<String> handleRuntimeException(RuntimeException e) {
-//        return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
-//    }
 }

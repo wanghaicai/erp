@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="scm.erp.car.mapper.CarMapper">
+    <insert id="insert"
+            parameterType="scm.erp.car.domain.Car$Entity">
+        insert into car(id,
+                                car_number,
+                                trailer_number,
+                                driver_name,
+                                phone,
+                                id_card,
+                                status,
+                                check_status,
+                                create_time,
+                                create_user,
+                                update_time,
+                                update_user,
+                                delete_flag)
+        values (#{id},
+                #{carNumber},
+                #{trailerNumber},
+                #{driverName},
+                #{phone},
+                #{idCard},
+                #{status},
+                #{checkStatus},
+                #{createTime},
+                #{createUser},
+                #{updateTime},
+                #{updateUser},
+                #{deleteFlag});
+    </insert>
+    <!--    修改-->
+    <update id="update">
+        update car
+        <set>
+            <if test="carNumber!=null and carNumber!=''">
+                car_number = #{carNumber},
+            </if>
+            <if test="trailerNumber!=null and trailerNumber!=''">
+                trailer_number = #{trailerNumber},
+            </if>
+            <if test="driverName!=null and driverName!=''">
+                driver_name = #{driverName},
+            </if>
+            <if test="phone!=null and phone!=''">
+                phone = #{phone},
+            </if>
+            <if test="idCard!=null and idCard!=''">
+                id_card = #{idCard},
+            </if>
+            <if test="status==null and status!=''">
+                status = #{status},
+            </if>
+            <if test="deleteFlag!=null">
+                delete_flag = #{deleteFlag},
+            </if>
+            update_time = #{updateTime},
+            update_user = #{updateUser}
+        </set>
+        where check_status = 0
+            and id = #{id}
+    </update>
+    <!--    逻辑删除-->
+    <update id="remove">
+        update car
+        set delete_flag = 1,
+            update_time = NOW()
+        where id = #{id}
+          and check_status = 1
+    </update>
+    <!--    批量逻辑删除-->
+    <update id="removeByIds">
+        update car
+        set delete_flag = 1
+        where id in (
+        <foreach collection="list" item="item" separator=",">
+            #{item}
+        </foreach>
+        ) and check_status = 1
+    </update>
+    <!--    物理删除-->
+    <delete id="delete" parameterType="string">
+        delete
+        from car
+        where id = #{id}
+          and check_status = 1
+    </delete>
+    <!--    批量物理删除-->
+    <delete id="deleteByIds" parameterType="java.util.List">
+        DELETE FROM car WHERE id IN(
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>)
+        and check_status = 1;
+    </delete>
+    <!--    模糊查询-->
+    <select id="select"
+            resultType="scm.erp.car.domain.Car$Entity">
+        select *
+        from car
+        <where>
+            <if test="id!=null and id!=''">
+                and id = #{id}
+            </if>
+            <if test="carNumber!=null and carNumber!=''">
+                and car_number = like concat('%',#{carNumber},'%')
+            </if>
+            <if test="trailerNumber!=null and trailerNumber!=''">
+                and trailer_number = like concat('%',#{trailerNumber},'%')
+            </if>
+            <if test="driverName!=null and driverName!=''">
+                and driver_name like concat('%',#{driverName},'%')
+            </if>
+            <if test="status!=null">
+                and status = #{status}
+            </if>
+            <if test="deleteFlag!=null">
+                and delete_flag = #{deleteFlag}
+            </if>
+        </where>
+    </select>
+    <select id="searchByCondition" resultType="scm.erp.car.domain.Car$Entity">
+        select *
+        from car
+        <where>
+            <if test="id!=null and id!=''">
+                and id = #{id}
+            </if>
+            <if test="driverName!=null and driverName!=''">
+                and driver_name = #{driverName}
+            </if>
+            <if test="trailerNumber != null and trailerNumber!= ''">
+                and trailer_number like concat('%', #{trailerNumber}, '%')
+            </if>
+            <if test="carNumber!=null and carNumber!=''">
+                and car_number like concat('%', #{carNumber}, '%')
+            </if>
+            <if test="status!=null">
+                and status = #{status}
+            </if>
+            <if test="checkStatus!=null">
+                and check_status = #{checkStatus}
+            </if>
+            <if test="deleteFlag!=null">
+                and delete_flag = #{deleteFlag}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+    <!--    通过id查询-->
+    <select id="selectById"
+            resultType="scm.erp.car.domain.Car$Entity"
+            parameterType="string">
+        select *
+        from car
+        where id = #{id}
+    </select>
+
+
+    <!-- XML 映射文件：批量更新签到状态 -->
+    <update id="updateStatus">
+        UPDATE car
+        SET status = #{status}, update_time = NOW()
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+    <update id="updateCheckStatus">
+        UPDATE car
+        SET check_status = #{status}, update_time = NOW()
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

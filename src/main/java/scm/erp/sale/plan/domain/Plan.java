@@ -31,8 +31,8 @@ public class Plan {
         private String customerCode;
         private String freightName;
         private String freightCode;
-        private String freightPrice;
-        private Float salesNumber;
+        private BigDecimal freightPrice= BigDecimal.ZERO;
+        private BigDecimal salesNumber= BigDecimal.ZERO;
         private BigDecimal salesAmount= BigDecimal.ZERO;
         private String startTime;
         private String endTime;

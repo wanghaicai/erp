@@ -50,4 +50,6 @@ public class Result<T> {
     public static <T> Result<T> serverError(String msg) {
         return fail(500, msg);
     }
+
+
 }
