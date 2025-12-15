@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="scm.erp.customer.mapper.CustomerMapper">
+    <!-- 通用结果映射 -->
+    <resultMap id="CustomerResultMap" type="scm.erp.customer.domain.Customer$Entity">
+        <id column="id" property="id"/>
+        <result column="customer_name" property="customerName"/>
+        <result column="customer_code" property="customerCode"/>
+        <result column="customer_address" property="customerAddress"/>
+        <result column="credit_code" property="creditCode"/>
+        <result column="contacts" property="contacts"/>
+        <result column="contacts_duty" property="contactsDuty"/>
+        <result column="email" property="email"/>
+        <result column="remark" property="remark"/>
+        <result column="invoice_title" property="invoiceTitle"/>
+        <result column="number" property="number"/>
+        <result column="bank_account" property="bankAccount"/>
+        <result column="deposit_bank" property="depositBank"/>
+        <result column="phone" property="phone"/>
+        <result column="creditworthiness" property="creditworthiness"/>
+        <result column="status" property="status"/>
+        <result column="fright" property="fright"/>
+        <!-- 二进制文件字段映射 -->
+        <result column="image" property="image" jdbcType="BLOB"/>
+        <result column="accessory" property="accessory" jdbcType="BLOB"/>
+        <!-- 文件元信息映射 -->
+        <result column="image_file_name" property="imageFileName"/>
+        <result column="image_file_type" property="imageFileType"/>
+        <result column="image_file_size" property="imageFileSize"/>
+        <result column="accessory_file_name" property="accessoryFileName"/>
+        <result column="accessory_file_type" property="accessoryFileType"/>
+        <result column="accessory_file_size" property="accessoryFileSize"/>
+        <!-- 公共字段 -->
+        <result column="create_time" property="createTime"/>
+        <result column="create_user" property="createUser"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="update_user" property="updateUser"/>
+        <result column="delete_flag" property="deleteFlag"/>
+    </resultMap>
+
+    <!-- 新增客户 -->
+    <insert id="insert" parameterType="scm.erp.customer.domain.Customer$Entity">
+        INSERT INTO customer (
+            id, customer_name, customer_code, customer_address, credit_code,
+            contacts, contacts_duty, email, remark, invoice_title,
+            number, bank_account, deposit_bank, phone, creditworthiness,
+            status, fright, image, image_file_name, image_file_type,
+            image_file_size, accessory, accessory_file_name, accessory_file_type,
+            accessory_file_size, create_time, create_user,
+            update_time, update_user, delete_flag
+        ) VALUES (
+                     #{id}, #{customerName}, #{customerCode}, #{customerAddress}, #{creditCode},
+                     #{contacts}, #{contactsDuty}, #{email}, #{remark}, #{invoiceTitle},
+                     #{number}, #{bankAccount}, #{depositBank}, #{phone}, #{creditworthiness},
+                     #{status}, #{fright}, #{image,jdbcType=BLOB}, #{imageFileName}, #{imageFileType},
+                     #{imageFileSize}, #{accessory,jdbcType=BLOB}, #{accessoryFileName}, #{accessoryFileType},
+                     #{accessoryFileSize}, #{createTime}, #{createUser},
+                     #{updateTime}, #{updateUser}, #{deleteFlag}
+                 )
+    </insert>
+
+    <!-- 更新客户 -->
+    <update id="update" parameterType="scm.erp.customer.domain.Customer$Entity">
+        UPDATE customer
+        <set>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="customerCode != null and customerCode != ''">customer_code = #{customerCode},</if>
+            <if test="customerAddress != null and customerAddress != ''">customer_address = #{customerAddress},</if>
+            <if test="creditCode != null and creditCode != ''">credit_code = #{creditCode},</if>
+            <if test="contacts != null and contacts != ''">contacts = #{contacts},</if>
+            <if test="contactsDuty != null and contactsDuty != ''">contacts_duty = #{contactsDuty},</if>
+            <if test="email != null and email != ''">email = #{email},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="invoiceTitle != null and invoiceTitle != ''">invoice_title = #{invoiceTitle},</if>
+            <if test="number != null and number != ''">number = #{number},</if>
+            <if test="bankAccount != null and bankAccount != ''">bank_account = #{bankAccount},</if>
+            <if test="depositBank != null and depositBank != ''">deposit_bank = #{depositBank},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="creditworthiness != null and creditworthiness != ''">creditworthiness = #{creditworthiness},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="fright != null">fright = #{fright},</if>
+            <if test="image != null">image = #{image,jdbcType=BLOB},</if>
+            <if test="imageFileName != null">image_file_name = #{imageFileName},</if>
+            <if test="imageFileType != null">image_file_type = #{imageFileType},</if>
+            <if test="imageFileSize != null">image_file_size = #{imageFileSize},</if>
+            <if test="accessory != null">accessory = #{accessory,jdbcType=BLOB},</if>
+            <if test="accessoryFileName != null">accessory_file_name = #{accessoryFileName},</if>
+            <if test="accessoryFileType != null">accessory_file_type = #{accessoryFileType},</if>
+            <if test="accessoryFileSize != null">accessory_file_size = #{accessoryFileSize},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateUser != null and updateUser != ''">update_user = #{updateUser},</if>
+        </set>
+        WHERE id = #{id} AND delete_flag = 0
+    </update>
+
+    <!-- 根据ID查询 -->
+    <select id="selectById" resultMap="CustomerResultMap" parameterType="string">
+        SELECT * FROM customer WHERE id = #{id} AND delete_flag = 0
+    </select>
+
+    <!-- 单个删除 -->
+    <delete id="delete" parameterType="string">
+        DELETE FROM customer WHERE id = #{id}
+    </delete>
+
+    <!-- 批量删除 -->
+    <delete id="deleteByIds" parameterType="java.util.List">
+        DELETE FROM customer WHERE id IN (
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        )
+    </delete>
+
+    <!-- 条件查询 -->
+    <select id="searchByCondition" resultMap="CustomerResultMap">
+        SELECT * FROM customer
+        <where>
+            delete_flag = 0
+            <if test="search.id != null and search.id != ''">AND id = #{search.id}</if>
+            <if test="search.customerName != null and search.customerName != ''">AND customer_name LIKE CONCAT('%', #{search.customerName}, '%')</if>
+            <if test="search.creditworthiness != null and search.creditworthiness != ''">AND creditworthiness = #{search.creditworthiness}</if>
+            <if test="search.status != null">AND status = #{search.status}</if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 批量更新状态 -->
+    <update id="updateStatus">
+        UPDATE customer
+        SET status = #{status}, update_time = NOW()
+        WHERE id IN (
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ) AND delete_flag = 0
+    </update>
+</mapper>

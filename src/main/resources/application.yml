@@ -3,7 +3,17 @@ server:
   tomcat:
     accept-count: 120
     max-connections: 10000
+    # 补充Tomcat线程池配置（生产环境必备）
+    threads:
+      max: 200
+      min-spare: 10
   max-http-request-header-size: 655360
+  # 补充文件上传请求大小（适配MultipartFile）
+  servlet:
+    multipart:
+      max-file-size: 10MB        # 单个文件最大10MB（匹配代码中文件校验）
+      max-request-size: 20MB     # 单次请求最大20MB
+      enabled: true
 
 spring:
   application:
@@ -18,6 +28,7 @@ spring:
       idle-timeout: 600000
       max-lifetime: 1800000
       maximum-pool-size: 10
+      minimum-idle: 5  # 补充最小空闲连接，避免频繁创建连接
   webhook:
     secret: 8k9S7@2p8Q9x7R6t#5y8B7n9M8b3V7z
   # 默认激活dev环境（无需手动传参）
@@ -26,12 +37,20 @@ spring:
   # 时区配置
   jackson:
     time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss  # 补充日期格式化，统一返回格式
+  # 校验配置（适配JSR380注解）
+  validation:
+    enabled: true
+    message-interpolator: org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator
 
 # 日志配置（修正原错误嵌套，改为项目内logs文件夹）
 logging:
   level:
     root: INFO
-    scm.erp.**.mapper: INFO
+    scm.erp.**.mapper: DEBUG  # Mapper层日志改为DEBUG，便于调试SQL
+    scm.erp.**.service: INFO
+    org.springframework.web: WARN
+    com.zaxxer.hikari: WARN  # 关闭Hikari连接池冗余日志
   file:
     name: ${user.dir}/logs/erp.log
   # 可选：添加日志滚动配置
@@ -41,26 +60,36 @@ logging:
       max-file-size: 100MB
       max-history: 30
       total-size-cap: 1GB
+      clean-history-on-start: false  # 启动时不清理历史日志
 
 mybatis:
   mapper-locations:
-    - classpath:mapper/*Mapper.xml
+    - classpath:mapper/**/*Mapper.xml  # 修正路径匹配，支持子目录
   type-aliases-package: scm.erp.**.domain
   configuration:
     default-enum-type-handler: scm.erp.core.mybatis.type.EnumValueTypeHandler
     map-underscore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+    # 补充MyBatis核心配置，提升兼容性
+    call-setters-on-nulls: true  # 空值字段返回null，避免前端缺失字段
+    jdbc-type-for-null: NULL
+    default-statement-timeout: 30  # SQL超时时间30秒
 
 pagehelper:
   helper-dialect: mysql
   reasonable: true
   support-methods-arguments: true
   params: count=countSql
+  auto-dialect: true  # 改为布尔值
+  close-conn: false
 
 # JWT 配置
 jwt:
   secret: scm-erp-secret-key-32bytes-12345678901234567890 # 32字节密钥
   expire: 120 # 过期时间（分钟）
+  refresh-expire: 300  # 补充刷新令牌过期时间（可选）
+  header: Authorization  # JWT请求头名称
+  prefix: Bearer  # Token前缀
 
 # 开发环境配置
 ---
@@ -69,9 +98,18 @@ spring:
     activate:
       on-profile: dev
   datasource:
-    url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
     username: root
     password: 666666
+  # 开发环境开启热部署（如果引入devtools）
+  devtools:
+    restart:
+      enabled: true
+      additional-paths: src/main/java
+      exclude: static/**,templates/**
+  # 开发环境关闭缓存
+  cache:
+    type: none
 
 # 测试环境配置
 ---
@@ -80,9 +118,13 @@ spring:
     activate:
       on-profile: test
   datasource:
-    url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
     username: root
     password: 666666
+  # 测试环境开启校验，关闭热部署
+  devtools:
+    restart:
+      enabled: false
 
 seata:
   enabled: false
