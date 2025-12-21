@@ -41,7 +41,7 @@
             <if test="freightType!=null and freightType!=''">
                 freight_type = #{freightType},
             </if>
-            <if test="pcode ==null and pcode!=''">
+            <if test="pcode!=null and pcode!=''">
                 pcode = #{pcode},
             </if>
             <if test="freightCode!=null and freightCode!=''">

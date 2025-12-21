@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="scm.erp.dict.mapper.DictMapper">
+    <resultMap id="DictResultMap" type="scm.erp.dict.domain.Dict$Entity">
+        <id column="id" property="id"/>
+        <result column="module_code" property="moduleCode"/>
+        <result column="module_name" property="moduleName"/>
+        <result column="type_code" property="typeCode"/>
+        <result column="type_name" property="typeName"/>
+        <result column="type_desc" property="typeDesc"/>
+        <result column="sort_num" property="sortNum"/>
+        <result column="ext_params" property="extParams" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="create_time" property="createTime"/>
+        <result column="create_user" property="createUser"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="update_user" property="updateUser"/>
+        <result column="delete_flag" property="deleteFlag"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="scm.erp.dict.domain.Dict$Entity">
+        insert into sys_module_type (
+            id, module_code, module_name, type_code, type_name,
+            type_desc, sort_num, ext_params, create_time, create_user,
+            update_time, update_user, delete_flag
+        ) values (
+                     #{id}, #{moduleCode}, #{moduleName}, #{typeCode}, #{typeName},
+                     #{typeDesc}, #{sortNum}, #{extParams,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler},
+                     #{createTime}, #{createUser}, #{updateTime}, #{updateUser}, #{deleteFlag}
+                 )
+    </insert>
+
+    <update id="update">
+        update sys_module_type
+        <set>
+            <if test="moduleName!=null and moduleName!=''">module_name = #{moduleName},</if>
+            <if test="typeCode!=null and typeCode!=''">type_code = #{typeCode},</if>
+            <if test="typeName!=null and typeName!=''">type_name = #{typeName},</if>
+            <if test="typeDesc!=null and typeDesc!=''">type_desc = #{typeDesc},</if>
+            <if test="sortNum!=null">sort_num = #{sortNum},</if>
+            <if test="extParams!=null">ext_params = #{extParams,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler},</if>
+            update_time = #{updateTime},
+            update_user = #{updateUser}
+        </set>
+        where id = #{id} and delete_flag = 0
+    </update>
+
+    <select id="selectById" resultMap="DictResultMap">
+        select * from sys_module_type where id = #{id} and delete_flag = 0
+    </select>
+
+    <select id="selectByModuleAndCode" resultMap="DictResultMap">
+        select * from sys_module_type where module_code = #{moduleCode} and type_code = #{typeCode} and delete_flag = 0
+    </select>
+
+    <select id="selectByModuleAndName" resultMap="DictResultMap">
+        select * from sys_module_type where module_code = #{moduleCode} and type_name = #{typeName} and delete_flag = 0
+    </select>
+
+    <select id="searchByCondition" resultMap="DictResultMap">
+        select * from sys_module_type
+        <where>
+            delete_flag = 0
+            <if test="searchVo.moduleCode!=null and searchVo.moduleCode!=''">
+                and module_code = #{searchVo.moduleCode}
+            </if>
+            <if test="searchVo.typeKey!=null and searchVo.typeKey!=''">
+                and (type_code like concat('%', #{searchVo.typeKey}, '%')
+                or type_name like concat('%', #{searchVo.typeKey}, '%'))
+            </if>
+        </where>
+        order by sort_num asc, create_time desc
+    </select>
+
+    <select id="selectValidByModule" resultMap="DictResultMap">
+        select * from sys_module_type where module_code = #{moduleCode} and delete_flag = 0
+        order by sort_num asc, create_time desc
+    </select>
+
+    <delete id="deleteByIds">
+        update sys_module_type set delete_flag = 1, update_time = now()
+        where id in
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

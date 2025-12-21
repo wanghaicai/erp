@@ -3,18 +3,19 @@ package scm.erp.freight.service;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.access.method.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import scm.erp.core.domain.BusinessException;
 import scm.erp.core.domain.Pg;
+import scm.erp.dict.domain.Dict;
+import scm.erp.dict.service.DictService;
 import scm.erp.freight.domain.Freight;
 import scm.erp.freight.mapper.FreightMapper;
-import scm.erp.sale.order.domain.Order;
-
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,10 +23,17 @@ import java.util.UUID;
 @Service
 public class FreightService {
     private static FreightMapper freightMapper;
-    public  FreightService(FreightMapper freightMapper) {
+    private final DictService dictService;
+
+    public  FreightService(FreightMapper freightMapper, DictService dictService) {
         this.freightMapper = freightMapper;
+        this.dictService = dictService;
     }
     public String insert(Freight.Vo vo){
+        String moduleCode = "freight"; // 货运模块编码
+        if (!dictService.checkTypeExist(moduleCode, vo.getFreightType())) {
+            throw new BusinessException("货运类型[" + vo.getFreightType() + "]未定义，请先在类型设置页添加");
+        }
         String id = UUID.randomUUID().toString().replace("-", "");
         vo.setId(id);
         log.info("insert freight id:{}",id);
@@ -89,5 +97,16 @@ public class FreightService {
         }
 
         return validVo;
+    }
+    // 业务使用：获取货运类型的扩展参数（如税率、单位）
+    public void useFreightType(String freightTypeCode) {
+        String moduleCode = "freight";
+        // 从通用类型表获取类型详情（含扩展参数）
+        Dict.Entity typeEntity = dictService.getTypeByModuleAndCode(moduleCode, freightTypeCode);
+        // 使用扩展参数（如前端配置的税率）
+        Map<String, Object> extParams = typeEntity.getExtParams();
+        BigDecimal taxRate = new BigDecimal(extParams.get("taxRate").toString());
+        String unit = extParams.get("unit").toString();
+        log.info("货运类型{}的税率：{}，单位：{}", freightTypeCode, taxRate, unit);
     }
 }
