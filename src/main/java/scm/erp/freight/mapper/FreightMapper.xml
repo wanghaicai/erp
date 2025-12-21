@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="scm.erp.freight.mapper.FreightMapper">
+    <insert id="insert"
+            parameterType="scm.erp.freight.domain.Freight$Entity">
+        insert into freight(id,
+                            freight_name,
+                            freight_type,
+                            pcode,
+                            freight_code,
+                            tax_rate,
+                            unit,
+                            site,
+                            remark,
+                            create_time,
+                            create_user,
+                            update_time,
+                            update_user,
+                            delete_flag)
+        values (#{id},
+                #{freightName},
+                #{freightType},
+                #{pcode},
+                #{freightCode},
+                #{taxRate},
+                #{unit},
+                #{site},
+                #{remark},
+                #{createTime},
+                #{createUser},
+                #{updateTime},
+                #{updateUser},
+                #{deleteFlag});
+    </insert>
+    <update id="update">
+        update freight
+        <set>
+            <if test="freightName!=null and freightName!=''">
+                freight_name = #{freightName},
+            </if>
+            <if test="freightType!=null and freightType!=''">
+                freight_type = #{freightType},
+            </if>
+            <if test="pcode ==null and pcode!=''">
+                pcode = #{pcode},
+            </if>
+            <if test="freightCode!=null and freightCode!=''">
+                freight_code = #{freightCode},
+            </if>
+            <if test="taxRate!=null and taxRate!=''">
+                tax_rate = #{taxRate},
+            </if>
+            <if test="unit!=null and unit!=''">
+                unit = #{unit},
+            </if>
+            <if test="site!=null and site!=''">
+                site = #{site},
+            </if>
+            <if test="remark!=null and remark!=''">
+                remark = #{remark},
+            </if>
+            <if test="deleteFlag!=null">
+                delete_flag = #{deleteFlag},
+            </if>
+            update_time = #{updateTime},
+            update_user = #{updateUser}
+        </set>
+        where id = #{id}
+    </update>
+    <select id="selectById"
+            resultType="scm.erp.freight.domain.Freight$Entity"
+            parameterType="string">
+        select *
+        from freight
+        where id = #{id}
+    </select>
+    <delete id="deleteById" parameterType="string">
+        delete
+        from freight
+        where id = #{id}
+    </delete>
+    <!--    批量物理删除-->
+    <delete id="deleteByIds" parameterType="java.util.List">
+        DELETE FROM freight WHERE id IN
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <select id="searchByCondition" resultType="scm.erp.freight.domain.Freight$Entity">
+        select *
+        from freight
+        <where>
+            <if test="id!=null and id!=''">
+                and id = #{id}
+            </if>
+            <if test="freightType!=null and freightType!=''">
+                freight_type = #{freightType},
+            </if>
+            <if test="freightCode!=null and freightCode!=''">
+                freight_code = #{freightCode},
+            </if>
+            <if test="freightName != null and freightName!= ''">
+                and freight_name like concat('%', #{freightName}, '%')
+            </if>
+            <if test="unit!=null and unit!=''">
+                unit = #{unit},
+            </if>
+            <if test="site!=null and site!=''">
+                site = #{site},
+            </if>
+
+            <if test="deleteFlag!=null">
+                and delete_flag = #{deleteFlag}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+</mapper>
